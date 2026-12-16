@@ -93,3 +93,23 @@ test('the rolling vault protects $2,000, but only from guards',()=>{
   env.caught(s.guards[0]);assert.equal(s.bag,3000);
   env.finishEscape(true);assert.equal(s.banked,600);assert.equal(s.delivered,false);
 });
+test('quick heist requires delivery but no minimum balance, replay resets state',()=>{
+  const {env,element,evaluate}=setup();
+  element('sprintBtn').onclick();
+  const q=evaluate('S');assert.equal(q.run,3);assert.equal(q.banked,0);
+  q.tow={x:136,y:520};q.bag=1800;env.finishEscape(false);element('bankBtn').onclick();
+  assert.equal(element('rankLetter').textContent,'A');
+  element('againBtn').onclick();assert.equal(evaluate('S.quick'),true);assert.equal(evaluate('S.banked'),0);
+  env.finishEscape(true);env.endGame();assert.equal(element('rankLetter').textContent,'D');
+});
+test('losing focus clears held movement and help freezes the timer',()=>{
+  const {listeners,s,p,tick,element}=setup();
+  listeners.keydown({key:'d'});listeners.blur();const x=p.x;tick();assert.equal(p.x,x);
+  s.phase='escape';s.escapeT=8;element('helpBtn').onclick();tick(60);assert.equal(s.escapeT,8);
+});
+test('a decoy draws pursuit but touching a guard still costs loot',()=>{
+  const {s,p,tick,env}=setup();
+  s.stats.decoy=true;s.phase='escape';s.escapeT=10;s.bag=1000;
+  s.loot=[];env.dropDecoy();Object.assign(s.guards[0],{x:636,y:180});Object.assign(p,{x:636,y:180});
+  tick();assert.equal(s.bag,500);
+});
