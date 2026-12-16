@@ -29,7 +29,7 @@ header{display:flex;align-items:center;gap:16px;padding:11px 22px;max-width:1440
   padding:9px 14px;font-size:13px;font-weight:600;transition:.15s}
 .icon-btn:hover{border-color:var(--gold);transform:translateY(-1px)}
 main{max-width:1440px;margin:0 auto;padding:0 22px 26px;display:grid;grid-template-columns:292px 1fr;gap:18px}
-aside{display:flex;flex-direction:column;gap:11px}
+aside{display:flex;flex-direction:column;gap:11px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:4px;scrollbar-width:thin}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
   border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow)}
 .card h2{font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
@@ -64,8 +64,8 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
   background:rgba(11,16,38,.88);border:1px solid var(--gold);color:var(--gold);font-weight:900;
   letter-spacing:1px;padding:10px 22px;border-radius:99px;font-size:17px;transition:.25s;white-space:nowrap;z-index:5}
 #banner.show{opacity:1;transform:translate(-50%,0)}
-#objective{position:absolute;left:14px;bottom:14px;z-index:4;background:rgba(11,16,38,.85);
-  border:1px solid var(--line);border-radius:13px;padding:10px 14px;font-size:13.5px;max-width:70%}
+#objective{position:absolute;left:14px;top:14px;z-index:4;background:rgba(11,16,38,.85);
+  border:1px solid var(--line);border-radius:13px;padding:10px 14px;font-size:13px;max-width:46%}
 #objective b{color:var(--gold)}
 #timer{position:absolute;top:14px;right:14px;z-index:4;background:rgba(11,16,38,.85);border:1px solid var(--line);
   border-radius:13px;padding:8px 14px;font-weight:900;font-size:19px;font-variant-numeric:tabular-nums;display:none}
@@ -206,6 +206,20 @@ footer a{color:var(--sky)}
       </div>
     </div>
 
+    <div class="overlay" id="helpOverlay">
+      <div class="sheet" style="text-align:left;max-width:640px">
+        <div class="eyebrow">How to play</div>
+        <h2 style="font-size:clamp(28px,4vw,40px)">Steal the <span>whole bank</span></h2>
+        <p class="lede" style="margin:0">🔭 <b>Scout</b> — stand on a lookout ring; loot values only reveal within sight radius.<br>
+        🎒 <b>Grab</b> — heavier bag = slower thief. Every pickup raises the heat: guards spot you faster.<br>
+        🐷 The golden pig triggers the alarm. Press <b>E</b> to run whenever you're greedy enough.<br>
+        🚨 <b>Escape</b> — 35 seconds to the van. Caught? You drop loot but get 1.5s of mercy, and guards can't camp the van. Time out and you still bank 20% consolation.<br>
+        🏦 <b>Bank</b> bonuses: clean getaway +25%, pig +15%, fast +10%. Spend on upgrades, repeat ×3, bank $6,000.</p>
+        <div class="keys" style="margin-top:14px"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Shift</kbd> dash · <kbd>C</kbd> sneak · <kbd>E</kbd> run · <kbd>Q</kbd> decoy pig · Touch: drag + DASH</div>
+        <button class="cta" id="helpClose">Got it →</button>
+      </div>
+    </div>
+
     <div class="overlay" id="endOverlay">
       <div class="sheet">
         <div class="eyebrow">Final verdict</div>
@@ -255,7 +269,7 @@ let S;
 function freshState(){ return {
   mode:'menu', phase:'scout', run:0, banked:0, clean:0, target:null,
   stats:Object.assign({},BASE_STATS), owned:[], bag:0, weight:0, hasPig:false,
-  player:{x:120,y:520,vx:0,vy:0,angle:0,stun:0,dashT:0,dashCd:0,decoyUsed:false},
+  player:{x:230,y:520,vx:0,vy:0,angle:0,stun:0,dashT:0,dashCd:0,decoyUsed:false,iframe:0}, pickups:0,
   guards:[], loot:[], particles:[], floaters:[], keys:{}, touch:null,
   detection:0, alarm:false, escapeT:0, scouted:false, spottedInEscape:false,
   shake:0, time:0, lastBank:0, decoy:null, msgT:0 };
@@ -282,7 +296,7 @@ const LOOT_STYLE={coin:{e:'🪙',c:'#ffc93c'},cash:{e:'💵',c:'#3ddc97'},gem:{e
 function setupHeist(target){
   S.target=target; S.phase='scout'; S.scouted=false; S.alarm=false; S.detection=0;
   S.bag=0; S.weight=0; S.hasPig=false; S.spottedInEscape=false; S.decoy=null;
-  S.player.x=VAN.x+70; S.player.y=VAN.y; S.player.stun=0; S.player.decoyUsed=false;
+  S.player.x=VAN.x+150; S.player.y=VAN.y-6; S.player.stun=0; S.player.iframe=0; S.pickups=0; S.player.decoyUsed=false;
   const table=L.lootTable(target.id,S.run);
   const spots=LOOT_SPOTS.slice().sort(()=>Math.random()-.5);
   S.loot=[]; let i=0;
@@ -297,7 +311,7 @@ function setupHeist(target){
   S.guards=[];
   for(let g=0;g<target.guards;g++){
     const r=routes[g%routes.length];
-    S.guards.push({x:r[0].x,y:r[0].y,route:r,wp:1,angle:0,speed:78+target.heat*9,state:'patrol',slip:0,alert:0});
+    S.guards.push({x:r[0].x,y:r[0].y,route:r,wp:1,angle:0,speed:78+target.heat*9,state:'patrol',slip:0,alert:0,stunT:0});
   }
   banner('🔭 SCOUT — '+target.name.toUpperCase());
   objective('Stand on a <b>🔭 lookout ring</b> to reveal loot values, then slip in. Guards can\'t see through walls of gold… yet.');
@@ -311,11 +325,11 @@ function startEscape(reason){
   for(const g of S.guards)g.state='chase';
   syncHUD();
 }
-function finishEscape(){
+function finishEscape(consolation){
   const timeRatio=clamp(S.escapeT/35,0,1);
   const clean=!S.spottedInEscape;
   if(clean&&S.bag>0)S.clean++;
-  S.lastBank=L.bankValue(S.bag,{cleanGetaway:clean,goldenPig:S.hasPig,timeLeftRatio:timeRatio});
+  S.lastBank=consolation?L.consolationValue(S.bag):L.bankValue(S.bag,{cleanGetaway:clean,goldenPig:S.hasPig,timeLeftRatio:timeRatio});
   S.banked+=S.lastBank; S.phase='bank'; S.mode='bank';
   sfx.bank(); burst(VAN.x+40,VAN.y,'#ffc93c',42);
   $('bankCount').textContent=money(0);
@@ -323,7 +337,7 @@ function finishEscape(){
   if(clean&&S.bag>0)notes.push('✨ Clean getaway +25%');
   if(S.hasPig)notes.push('🐷 Golden pig bonus +15%');
   if(timeRatio>=.5&&S.bag>0)notes.push('⏱️ Fast escape +10%');
-  $('bankNote').innerHTML=(S.bag>0?('Bag '+money(S.bag)+' → banked <b style="color:var(--gold)">'+money(S.lastBank)+'</b>. '):'Empty bag. The guards send their regards. ')
+  $('bankNote').innerHTML=(consolation&&S.bag>0?('⏰ Caught by the clock — consolation: 20% of '+money(S.bag)+' → banked <b style="color:var(--gold)">'+money(S.lastBank)+'</b>. A failed heist still pays. '):S.bag>0?('Bag '+money(S.bag)+' → banked <b style="color:var(--gold)">'+money(S.lastBank)+'</b>. '):'Empty bag. The guards send their regards. ')
     +notes.join(' · ')+'<br>Total banked: <b style="color:var(--text)">'+money(S.banked)+' / '+money(GOAL)+'</b>';
   $('bankBtn').textContent = S.run>=3 ? 'See final verdict →' : 'Spend it on upgrades →';
   showOverlay('bankOverlay');
@@ -339,7 +353,9 @@ function caught(g){
   const before=S.bag; S.bag=L.caughtPenalty(S.bag,S.phase);
   S.weight=Math.round(S.weight*(S.bag/Math.max(1,before))*10)/10;
   if(S.bag<before)floater(S.player.x,S.player.y-40,'💸 Dropped '+money(before-S.bag),'#ff4d6d');
-  S.player.stun=1.1; S.detection=0;
+  S.player.stun=.7; S.player.iframe=L.IFRAME_SECONDS; S.detection=0;
+  const ka=Math.atan2(g.y-S.player.y,g.x-S.player.x);
+  g.x+=Math.cos(ka)*130; g.y+=Math.sin(ka)*130; collide(g,16); g.stunT=1.2;
   if(S.phase==='escape'){ S.player.x=VAN.x+190; S.player.y=VAN.y; banner('😵 CAUGHT! HALF THE BAG GONE'); }
   else banner('😵 CAUGHT! DROPPED 30%');
   g.state='patrol'; g.alert=0;
@@ -378,6 +394,7 @@ function syncHUD(){
   const heat=S.phase==='escape'?100:Math.round(S.detection*100);
   $('heatFill').style.width=heat+'%';
   $('heatSub').textContent=S.phase==='escape'?'🚨 ALARM! Every guard is coming.':
+    S.phase==='grab'&&S.pickups>=4?'🔥 Heat ×'+L.heatMultiplier(S.pickups).toFixed(2)+' — every grab makes guards sharper.':
     heat>65?'⚠️ A guard is staring at you. Break line of sight!':
     heat>25?'👀 Suspicious… freeze or sneak (C).':'Guards are sleepy.';
   $('upgradeChips').innerHTML=S.owned.length?S.owned.map(id=>{
@@ -477,7 +494,7 @@ function update(dt){
   S.floaters=S.floaters.filter(f=>f.t<1.4);
   if(S.mode!=='play')return;
   const p=S.player;
-  p.stun=Math.max(0,p.stun-dt); p.dashCd=Math.max(0,p.dashCd-dt); p.dashT=Math.max(0,p.dashT-dt);
+  p.stun=Math.max(0,p.stun-dt); p.iframe=Math.max(0,(p.iframe||0)-dt); p.dashCd=Math.max(0,p.dashCd-dt); p.dashT=Math.max(0,p.dashT-dt);
   S.shake=Math.max(0,S.shake-dt*30);
   if(S.decoy){S.decoy.t-=dt;if(S.decoy.t<=0)S.decoy=null;}
 
@@ -516,7 +533,8 @@ function update(dt){
           if(S.time-(it.warnT||0)>1.2){it.warnT=S.time;floater(it.x,it.y-26,'🎒 BAG FULL — RUN (E)!','#ff4d6d');}
           continue;
         }
-        it.taken=true; S.bag+=it.value; S.weight+=it.weight;
+        it.taken=true; S.bag+=it.value; S.weight+=it.weight; S.pickups++;
+        if(S.phase==='grab')S.detection=clamp(S.detection+.04,0,1);
         floater(it.x,it.y-24,'+'+money(it.value),LOOT_STYLE[it.kind].c);
         burst(it.x,it.y,LOOT_STYLE[it.kind].c,10);
         if(it.kind==='pig'){S.hasPig=true;sfx.pig();startEscape('🐷 You grabbed the golden pig!');}
@@ -528,8 +546,8 @@ function update(dt){
   /* guards */
   let seenRate=0;
   for(const g of S.guards){
-    g.slip=Math.max(0,g.slip-dt);
-    if(g.slip>0)continue;
+    g.slip=Math.max(0,g.slip-dt); g.stunT=Math.max(0,(g.stunT||0)-dt);
+    if(g.slip>0||g.stunT>0)continue;
     const target=S.decoy||p;
     let tx,ty,sp=g.speed;
     if(S.phase==='escape'||g.state==='chase'){tx=target.x;ty=target.y;sp=g.speed*1.55;}
@@ -537,12 +555,15 @@ function update(dt){
       if(Math.hypot(g.x-tx,g.y-ty)<16)g.wp=(g.wp+1)%g.route.length;}
     const dx=tx-g.x,dy=ty-g.y,d=Math.hypot(dx,dy);
     if(d>4){g.angle=Math.atan2(dy,dx);g.x+=dx/d*sp*dt;g.y+=dy/d*sp*dt;collide(g,16);}
+    const vd=Math.hypot(g.x-(VAN.x+40),g.y-VAN.y);
+    if(vd<L.VAN_SAFE_RADIUS&&vd>0){g.x=VAN.x+40+(g.x-(VAN.x+40))/vd*L.VAN_SAFE_RADIUS;
+      g.y=VAN.y+(g.y-VAN.y)/vd*L.VAN_SAFE_RADIUS;}
     if(S.phase==='grab'||S.phase==='scout'){
       const v=L.inVisionCone(g,p,175,.62);
-      if(v.seen)seenRate=Math.max(seenRate,L.detectionRate(v.distance,175,sneaking)*S.stats.stealth);
+      if(v.seen)seenRate=Math.max(seenRate,L.detectionRate(v.distance,175,sneaking)*S.stats.stealth*L.heatMultiplier(S.pickups));
     }
     if(S.phase==='escape'&&L.inVisionCone(g,p,200,.8).seen)S.spottedInEscape=true;
-    if(!S.demo&&dist(g,p)<32&&p.stun<=0&&(S.phase==='grab'||S.phase==='escape')&&!S.decoy)caught(g);
+    if(!S.demo&&dist(g,p)<32&&p.stun<=0&&p.iframe<=0&&(S.phase==='grab'||S.phase==='escape')&&!S.decoy)caught(g);
   }
   if(S.phase==='grab'&&!S.demo){
     if(seenRate>0){S.detection=clamp(S.detection+seenRate*dt,0,1);
@@ -555,7 +576,7 @@ function update(dt){
     S.escapeT-=dt;
     if(Math.round(S.escapeT*4)!==Math.round((S.escapeT+dt)*4))syncHUD();
     if(Math.hypot(p.x-(VAN.x+40),p.y-VAN.y)<58){finishEscape();return;}
-    if(S.escapeT<=0){banner('⏰ TIME UP — BAG CONFISCATED');S.bag=0;S.weight=0;S.hasPig=false;finishEscape();return;}
+    if(S.escapeT<=0){banner('⏰ TIME UP — 20% CONSOLATION BANKED');finishEscape(true);return;}
   }
 }
 
@@ -644,9 +665,15 @@ function draw(){
     ctx.font=(it.kind==='pig'?'27px':'21px')+' sans-serif';ctx.textAlign='center';
     ctx.fillText(st.e,it.x,it.y+bobY+8);
     ctx.font='800 11.5px "Segoe UI",sans-serif';
-    ctx.fillStyle=S.scouted||S.phase!=='scout'?st.c:'#9aa7d4';
-    ctx.fillText(S.scouted||S.phase!=='scout'?money(it.value):'???',it.x,it.y+bobY+36);
+    const revealed=L.lootRevealed(S.player,it,S.scouted)||S.phase==='escape';
+    ctx.fillStyle=revealed?st.c:'#9aa7d4';
+    ctx.fillText(revealed?money(it.value):'???',it.x,it.y+bobY+36);
   }
+  if(S.scouted&&S.phase==='grab'){ctx.beginPath();ctx.arc(S.player.x,S.player.y,L.REVEAL_RADIUS,0,6.29);
+    ctx.strokeStyle='rgba(76,201,240,.18)';ctx.lineWidth=2;ctx.setLineDash([6,9]);ctx.stroke();ctx.setLineDash([]);}
+  /* van safe zone */
+  ctx.beginPath();ctx.arc(VAN.x+40,VAN.y,L.VAN_SAFE_RADIUS,0,6.29);
+  ctx.strokeStyle='rgba(61,220,151,.22)';ctx.lineWidth=2;ctx.setLineDash([4,8]);ctx.stroke();ctx.setLineDash([]);
   /* decoy */
   if(S.decoy){ctx.font='34px sans-serif';ctx.textAlign='center';
     ctx.fillText('🐷',S.decoy.x,S.decoy.y+Math.sin(S.time*9)*4);
@@ -666,11 +693,16 @@ function draw(){
   /* guards */
   for(const g of S.guards){
     ctx.beginPath();ctx.ellipse(g.x,g.y+18,17,6,0,0,6.29);ctx.fillStyle='rgba(0,0,0,.4)';ctx.fill();
-    ctx.beginPath();ctx.arc(g.x,g.y,18,0,6.29);
-    ctx.fillStyle=g.slip>0?'#5a6aa8':'#2f4bd8';ctx.fill();
-    ctx.strokeStyle='#eef1ff';ctx.lineWidth=2.5;ctx.stroke();
-    ctx.font='21px sans-serif';ctx.textAlign='center';
-    ctx.fillText(g.slip>0?'💫':'⭐',g.x,g.y+8);
+    ctx.beginPath();ctx.arc(g.x,g.y,20,0,6.29);
+    ctx.fillStyle=g.slip>0||g.stunT>0?'#5a6aa8':'#2f4bd8';ctx.fill();
+    ctx.strokeStyle='#ffc93c';ctx.lineWidth=3;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(g.x+Math.cos(g.angle)*20,g.y+Math.sin(g.angle)*20);
+    ctx.lineTo(g.x+Math.cos(g.angle)*30,g.y+Math.sin(g.angle)*30);
+    ctx.strokeStyle='#ffc93c';ctx.lineWidth=4;ctx.stroke();
+    ctx.font='26px sans-serif';ctx.textAlign='center';
+    ctx.fillText(g.slip>0||g.stunT>0?'💫':'👮',g.x,g.y+10);
+    ctx.fillStyle='#ffc93c';ctx.font='900 9px "Segoe UI",sans-serif';
+    ctx.fillText('GUARD',g.x,g.y+34);
     if(S.phase==='grab'&&S.detection>.12){ctx.font='900 19px sans-serif';
       ctx.fillStyle=S.detection>.65?'#ff4d6d':'#ffc93c';
       ctx.fillText(S.detection>.65?'!':'?',g.x,g.y-28);}
@@ -678,6 +710,10 @@ function draw(){
   /* player */
   const p=S.player, bagScale=1+S.weight/S.stats.maxWeight*.9;
   ctx.beginPath();ctx.ellipse(p.x,p.y+19,18,6,0,0,6.29);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fill();
+  if(p.iframe>0&&Math.sin(S.time*18)>0){ctx.beginPath();ctx.arc(p.x,p.y,30,0,6.29);
+    ctx.strokeStyle='#4cc9f0';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle='#4cc9f0';ctx.font='800 10px "Segoe UI",sans-serif';ctx.textAlign='center';
+    ctx.fillText('MERCY '+p.iframe.toFixed(1)+'s',p.x,p.y-38);}
   if(p.dashCd<=0&&S.mode==='play'){ctx.beginPath();ctx.arc(p.x,p.y,27+Math.sin(S.time*6)*2,0,6.29);
     ctx.strokeStyle='rgba(61,220,151,.55)';ctx.lineWidth=2;ctx.stroke();}
   ctx.save();ctx.translate(p.x-Math.cos(p.angle)*17,p.y-Math.sin(p.angle)*15+3);
@@ -719,7 +755,10 @@ $('restartBtn').onclick=()=>{sfx.click();S=freshState();showOverlay('menuOverlay
 $('bankBtn').onclick=()=>{sfx.click();hideOverlays();
   if(S.run>=3)endGame();else pickUpgrade();};
 $('soundBtn').onclick=()=>{audioOn=!audioOn;$('soundBtn').textContent=audioOn?'🔊 Sound':'🔇 Muted';};
-$('helpBtn').onclick=()=>{S=freshState();showOverlay('menuOverlay');syncHUD();};
+let helpReturn=null;
+$('helpBtn').onclick=()=>{sfx.click();helpReturn=S.mode;S.pausedMode=S.mode;S.mode='help';showOverlay('helpOverlay');};
+$('helpClose').onclick=()=>{sfx.click();S.mode=helpReturn||'menu';
+  if(S.mode==='menu')showOverlay('menuOverlay');else hideOverlays();syncHUD();};
 syncHUD();
 
 /* demo state for screenshot / quick taste: ?demo=1 */

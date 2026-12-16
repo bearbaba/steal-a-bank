@@ -95,3 +95,23 @@ test('index.html ships the full loop UI (no dead phases)', () => {
   for (const id of ['menuOverlay', 'pickOverlay', 'bankOverlay', 'endOverlay', 'game'])
     assert.ok(html.includes('id="' + id + '"'), 'missing #' + id);
 });
+
+test('consolation banks 20% on a lost escape, never negative', () => {
+  assert.equal(L.consolationValue(1000), 200);
+  assert.equal(L.consolationValue(0), 0);
+});
+
+test('heat escalates with every grab, capped', () => {
+  assert.equal(L.heatMultiplier(0), 1);
+  assert.ok(L.heatMultiplier(5) > 1.4);
+  assert.equal(L.heatMultiplier(99), L.heatMultiplier(10));
+});
+
+test('scout reveals loot only within radius', () => {
+  const p = { x: 0, y: 0 };
+  assert.equal(L.lootRevealed(p, { x: 100, y: 0 }, true), true);
+  assert.equal(L.lootRevealed(p, { x: 600, y: 0 }, true), false);
+  assert.equal(L.lootRevealed(p, { x: 100, y: 0 }, false), false);
+  assert.equal(L.IFRAME_SECONDS, 1.5);
+  assert.ok(L.VAN_SAFE_RADIUS >= 140);
+});

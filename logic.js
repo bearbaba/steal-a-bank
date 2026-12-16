@@ -58,6 +58,21 @@
     return Math.round(bagValue * mult);
   }
 
+  // Losing the escape still banks a 20% consolation — a failed heist teaches, not zeroes.
+  function consolationValue(bagValue) { return Math.round(Math.max(0, bagValue) * 0.2); }
+
+  // Heat escalates as you grab: every pickup makes guards faster to spot you.
+  function heatMultiplier(pickups) { return Math.round((1 + Math.min(10, Math.max(0, pickups)) * 0.09) * 100) / 100; }
+
+  // Scout reveals loot values only within a radius — you must get close to price the haul.
+  const REVEAL_RADIUS = 270;
+  function lootRevealed(player, item, scouted) {
+    return !!scouted && Math.hypot(player.x - item.x, player.y - item.y) <= REVEAL_RADIUS;
+  }
+
+  const IFRAME_SECONDS = 1.5; // post-catch invulnerability, no chain-catch
+  const VAN_SAFE_RADIUS = 150; // guards may not camp the getaway van
+
   function caughtPenalty(bagValue, phase) {
     // Caught while grabbing: drop 30%. Caught escaping: drop half. Never zero the run.
     const keep = phase === 'escape' ? 0.5 : 0.7;
@@ -121,5 +136,5 @@
     return Math.round(total * 10) / 10;
   }
 
-  return { PHASES, nextPhase, speedForWeight, canCarry, detectionRate, angleDiff, inVisionCone, bankValue, caughtPenalty, UPGRADES, applyUpgrade, TARGETS, lootTable, grade, rubricTotal };
+  return { PHASES, nextPhase, speedForWeight, canCarry, detectionRate, angleDiff, inVisionCone, bankValue, caughtPenalty, consolationValue, heatMultiplier, lootRevealed, REVEAL_RADIUS, IFRAME_SECONDS, VAN_SAFE_RADIUS, UPGRADES, applyUpgrade, TARGETS, lootTable, grade, rubricTotal };
 });
