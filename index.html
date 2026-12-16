@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STEAL A BANK — don't rob the bank. Steal the whole bank.</title>
+<meta name="description" content="A 3-minute steal-and-escape loop: Scout → Grab → Escape → Bank → Upgrade. Web prototype for The Sandbox 'Steal a…' Game Jam.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏦</text></svg>">
+<style>
+:root{
+  --ink:#0b1026; --panel:#121a3a; --panel2:#18224a; --line:#2a3768;
+  --gold:#ffc93c; --gold2:#ff9f1c; --mint:#3ddc97; --red:#ff4d6d; --sky:#4cc9f0;
+  --text:#eef1ff; --muted:#9aa7d4; --radius:16px;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:radial-gradient(1200px 700px at 70% -10%,#24306b 0%,var(--ink) 55%);color:var(--text);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:16px;padding:11px 22px;max-width:1440px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,var(--gold),var(--gold2));
+  display:grid;place-items:center;font-size:27px;box-shadow:0 8px 22px rgba(255,159,28,.4)}
+.logo h1{font-size:26px;letter-spacing:.5px;line-height:1}
+.logo h1 span{color:var(--gold)}
+.logo p{color:var(--muted);font-size:12.5px;margin-top:3px}
+.head-actions{margin-left:auto;display:flex;gap:8px}
+.icon-btn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;
+  padding:9px 14px;font-size:13px;font-weight:600;transition:.15s}
+.icon-btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+main{max-width:1440px;margin:0 auto;padding:0 22px 26px;display:grid;grid-template-columns:292px 1fr;gap:18px}
+aside{display:flex;flex-direction:column;gap:11px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow)}
+.card h2{font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+.phase{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:11px;color:var(--muted);
+  font-weight:700;font-size:14px;transition:.2s;border:1px solid transparent}
+.phase .dot{width:26px;height:26px;border-radius:50%;background:#0d1430;border:2px solid var(--line);
+  display:grid;place-items:center;font-size:12px;flex:none}
+.phase.active{background:rgba(255,201,60,.12);color:var(--gold);border-color:rgba(255,201,60,.45)}
+.phase.active .dot{background:var(--gold);color:#231600;border-color:var(--gold);animation:pulse 1.1s infinite}
+.phase.done{color:var(--mint)} .phase.done .dot{border-color:var(--mint);color:var(--mint)}
+.phase small{margin-left:auto;font-weight:600;font-size:11px;color:var(--muted)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.big-money{font-size:30px;font-weight:900;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:12.5px;margin-top:5px}
+.bar{height:10px;background:#0d1430;border-radius:99px;overflow:hidden;margin-top:9px;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;border-radius:99px}
+#goalFill{background:linear-gradient(90deg,var(--mint),#8bf5c9)}
+#bagFill{background:linear-gradient(90deg,var(--gold2),var(--gold))}
+#heatFill{background:linear-gradient(90deg,#ff9f1c,var(--red))}
+.stat-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--muted)}
+.stat-row b{color:var(--text);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#0d1430;border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:12px;font-weight:600}
+.chip.none{color:var(--muted);font-weight:500}
+.keys{font-size:12.5px;color:var(--muted);line-height:1.9}
+kbd{background:#0d1430;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;
+  padding:1px 7px;font-family:inherit;font-weight:700;color:var(--text);font-size:11.5px}
+.stage{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:var(--shadow);background:#0d1430;align-self:start}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+#banner{position:absolute;top:16px;left:50%;transform:translate(-50%,-16px);opacity:0;pointer-events:none;
+  background:rgba(11,16,38,.88);border:1px solid var(--gold);color:var(--gold);font-weight:900;
+  letter-spacing:1px;padding:10px 22px;border-radius:99px;font-size:17px;transition:.25s;white-space:nowrap;z-index:5}
+#banner.show{opacity:1;transform:translate(-50%,0)}
+#objective{position:absolute;left:14px;bottom:14px;z-index:4;background:rgba(11,16,38,.85);
+  border:1px solid var(--line);border-radius:13px;padding:10px 14px;font-size:13.5px;max-width:70%}
+#objective b{color:var(--gold)}
+#timer{position:absolute;top:14px;right:14px;z-index:4;background:rgba(11,16,38,.85);border:1px solid var(--line);
+  border-radius:13px;padding:8px 14px;font-weight:900;font-size:19px;font-variant-numeric:tabular-nums;display:none}
+#timer.hot{color:var(--red);border-color:var(--red);animation:pulse .6s infinite}
+.overlay{position:absolute;inset:0;z-index:10;display:none;place-items:center;padding:22px;
+  background:radial-gradient(700px 420px at 50% 30%,rgba(36,48,107,.92),rgba(8,11,28,.96))}
+.overlay.show{display:grid}
+.sheet{max-width:820px;width:100%;text-align:center}
+.eyebrow{letter-spacing:3px;font-size:11px;color:var(--sky);font-weight:800;text-transform:uppercase}
+.sheet h2{font-size:clamp(34px,5.4vw,58px);font-weight:900;line-height:1.02;margin:10px 0}
+.sheet h2 span{color:var(--gold)}
+.sheet .lede{color:var(--muted);font-size:16px;line-height:1.55;max-width:620px;margin:0 auto}
+.loop{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:20px 0 4px}
+.loop span{background:#0d1430;border:1px solid var(--line);padding:7px 13px;border-radius:99px;font-weight:800;font-size:13px}
+.loop i{color:var(--gold);font-style:normal;align-self:center;font-weight:900}
+.cta{background:linear-gradient(145deg,var(--gold),var(--gold2));color:#231600;border:0;border-radius:15px;
+  padding:15px 36px;font-size:18px;font-weight:900;box-shadow:0 12px 30px rgba(255,159,28,.4);transition:.15s;margin-top:20px}
+.cta:hover{transform:translateY(-2px) scale(1.02)}
+.cta.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none;font-size:15px;padding:13px 24px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:20px;text-align:left}
+.pick{background:linear-gradient(180deg,#1b2652,#121a3a);border:1.5px solid var(--line);border-radius:17px;
+  padding:18px;color:var(--text);transition:.16s;position:relative}
+.pick:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 16px 34px rgba(0,0,0,.45)}
+.pick .tag{position:absolute;top:13px;right:13px;background:rgba(255,201,60,.16);color:var(--gold);
+  font-size:10.5px;font-weight:900;letter-spacing:1px;padding:4px 9px;border-radius:99px;text-transform:uppercase}
+.pick .emo{font-size:38px}
+.pick h3{font-size:19px;margin:9px 0 6px}
+.pick p{color:var(--muted);font-size:13px;line-height:1.5;min-height:40px}
+.pick .meta{margin-top:11px;font-size:12.5px;font-weight:700;color:var(--sky)}
+.pick .cost{margin-top:9px;font-weight:900;color:var(--gold);font-size:16px}
+.pick:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.bank-count{font-size:clamp(46px,7vw,76px);font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}
+.rank{font-size:92px;font-weight:900;line-height:1;color:var(--gold);text-shadow:0 14px 44px rgba(255,201,60,.45)}
+#dashBtn{position:absolute;right:16px;bottom:16px;z-index:6;width:74px;height:74px;border-radius:50%;
+  border:2px solid var(--gold);background:rgba(255,201,60,.16);color:var(--gold);font-weight:900;font-size:13px;display:none}
+@media(pointer:coarse){#dashBtn{display:block}}
+footer{max-width:1440px;margin:0 auto;padding:0 22px 30px;color:var(--muted);font-size:12.5px;
+  display:flex;gap:14px;flex-wrap:wrap}
+footer a{color:var(--sky)}
+@media(max-width:980px){
+  main{grid-template-columns:1fr}
+  aside{flex-direction:row;flex-wrap:wrap} aside .card{flex:1 1 240px}
+  .cards{grid-template-columns:1fr}
+  .logo p{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="mark">🏦</div>
+    <div>
+      <h1>STEAL A <span>BANK</span></h1>
+      <p>Don't rob the bank. Steal the whole bank. · 3 heists · 3 minutes · one very heavy bag</p>
+    </div>
+  </div>
+  <div class="head-actions">
+    <button class="icon-btn" id="soundBtn">🔊 Sound</button>
+    <button class="icon-btn" id="helpBtn">? How to play</button>
+    <button class="icon-btn" id="restartBtn">↻ Restart</button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <section class="card">
+      <h2>The Loop</h2>
+      <div id="phases"></div>
+    </section>
+    <section class="card">
+      <h2>Banked</h2>
+      <div class="big-money" id="banked">$0</div>
+      <div class="sub">Goal: bank <b style="color:var(--text)">$6,000</b> in 3 heists</div>
+      <div class="bar"><i id="goalFill" style="width:0%"></i></div>
+      <div class="stat-row" style="margin-top:10px"><span>Heist</span><b id="heistLabel">— / 3</b></div>
+      <div class="stat-row"><span>Target</span><b id="targetLabel">Not scouted</b></div>
+      <div class="stat-row"><span>Clean getaways</span><b id="cleanLabel">0</b></div>
+    </section>
+    <section class="card">
+      <h2>Your Bag</h2>
+      <div class="big-money" id="bagValue" style="font-size:27px">$0</div>
+      <div class="sub" id="bagSub">Empty. Greed is heavy — a full bag slows you down.</div>
+      <div class="bar"><i id="bagFill" style="width:0%"></i></div>
+      <div class="stat-row" style="margin-top:8px"><span>Weight</span><b id="bagWeight">0 / 14</b></div>
+      <div class="stat-row"><span>Speed</span><b id="speedLabel">100%</b></div>
+      <h2 style="margin-top:14px">Heat</h2>
+      <div class="bar"><i id="heatFill" style="width:0%"></i></div>
+      <div class="sub" id="heatSub">Guards are sleepy.</div>
+    </section>
+    <section class="card">
+      <h2>Upgrades</h2>
+      <div class="chips" id="upgradeChips"><span class="chip none">None yet — bank loot first</span></div>
+      <h2 style="margin-top:16px">Controls</h2>
+      <div class="keys">
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows — move<br>
+        <kbd>Shift</kbd> / <kbd>Space</kbd> — dash &nbsp; <kbd>C</kbd> — sneak<br>
+        <kbd>E</kbd> — RUN! (start escape) &nbsp; <kbd>Q</kbd> — decoy pig<br>
+        Touch: drag to move, tap DASH
+      </div>
+    </section>
+  </aside>
+
+  <section class="stage" id="stage">
+    <canvas id="game" width="960" height="640"></canvas>
+    <div id="banner"></div>
+    <div id="timer">0:35</div>
+    <div id="objective">Pick a target to start scouting.</div>
+    <button id="dashBtn">DASH</button>
+
+    <div class="overlay show" id="menuOverlay">
+      <div class="sheet">
+        <div class="eyebrow">A steal-and-escape game in 3 minutes</div>
+        <h2>Don't rob the bank.<br><span>Steal the whole bank.</span></h2>
+        <p class="lede">Scout the target, grab more than you can carry, outrun the guards,
+          bank the haul, buy upgrades — then come back for the building itself.
+          Bank <b style="color:var(--gold)">$6,000</b> across 3 heists.</p>
+        <div class="loop"><span>🔭 Scout</span><i>→</i><span>🎒 Grab</span><i>→</i><span>🚨 Escape</span><i>→</i><span>🏦 Bank</span><i>→</i><span>⬆️ Upgrade</span><i>↻</i></div>
+        <button class="cta" id="startBtn">Start Heist 1 →</button>
+        <div class="sub" style="margin-top:12px">WASD to move · Shift to dash · E to run · The golden pig triggers the alarm 🐷</div>
+      </div>
+    </div>
+
+    <div class="overlay" id="pickOverlay">
+      <div class="sheet">
+        <div class="eyebrow" id="pickEyebrow">Scout</div>
+        <h2 id="pickTitle" style="font-size:clamp(28px,4vw,42px)">Choose your target</h2>
+        <p class="lede" id="pickLede"></p>
+        <div class="cards" id="pickCards"></div>
+      </div>
+    </div>
+
+    <div class="overlay" id="bankOverlay">
+      <div class="sheet">
+        <div class="eyebrow">Banked</div>
+        <div class="bank-count" id="bankCount">$0</div>
+        <p class="lede" id="bankNote"></p>
+        <button class="cta" id="bankBtn">Spend it on upgrades →</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="endOverlay">
+      <div class="sheet">
+        <div class="eyebrow">Final verdict</div>
+        <div class="rank" id="rankLetter">A</div>
+        <h2 id="rankTitle" style="font-size:clamp(28px,4vw,44px)"></h2>
+        <p class="lede" id="rankNote"></p>
+        <button class="cta" id="againBtn">Steal it again ↻</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Web prototype proving the loop for <b>The Sandbox “Steal a…” Game Jam</b> — final entry is built &amp; published in The Sandbox Studio.</span>
+  <span>Original IP · Solo · Jury-scored gameplay, no likes needed</span>
+</footer>
+
+<script src="logic.js"></script>
+<script>
+'use strict';
+const L = window.StealLogic;
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const W = 960, H = 640;
+const $ = id => document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const GOAL=6000;
+
+/* ---------- audio (tiny synth, no assets) ---------- */
+let audioOn=true, AC=null;
+function beep(f,d=.09,type='sine',g=.05){ if(!audioOn) return;
+  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.value=f;
+    gn.gain.setValueAtTime(g,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);
+    o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}
+}
+const sfx={coin:()=>beep(1180,.07,'sine',.04),gem:()=>{beep(880,.08);setTimeout(()=>beep(1320,.1),60)},
+  pig:()=>{beep(520,.12,'square',.05);setTimeout(()=>beep(760,.16,'square',.05),110)},
+  alarm:()=>{beep(660,.16,'sawtooth',.045);setTimeout(()=>beep(660,.16,'sawtooth',.045),200)},
+  dash:()=>beep(300,.12,'triangle',.04),caught:()=>beep(180,.3,'sawtooth',.06),
+  bank:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.14,'triangle',.055),i*95))},
+  slip:()=>beep(900,.22,'sine',.05),click:()=>beep(700,.05,'triangle',.03)};
+
+/* ---------- state ---------- */
+const BASE_STATS={speed:215,maxWeight:14,dashCooldown:1600,stealth:1,magnet:0};
+let S;
+function freshState(){ return {
+  mode:'menu', phase:'scout', run:0, banked:0, clean:0, target:null,
+  stats:Object.assign({},BASE_STATS), owned:[], bag:0, weight:0, hasPig:false,
+  player:{x:120,y:520,vx:0,vy:0,angle:0,stun:0,dashT:0,dashCd:0,decoyUsed:false},
+  guards:[], loot:[], particles:[], floaters:[], keys:{}, touch:null,
+  detection:0, alarm:false, escapeT:0, scouted:false, spottedInEscape:false,
+  shake:0, time:0, lastBank:0, decoy:null, msgT:0 };
+}
+S=freshState();
+
+const VAN={x:96,y:520,w:104,h:56};
+const LOOKOUTS=[{x:330,y:150},{x:330,y:500}];
+const BANK_ZONE={x:600,y:70,w:300,h:330};
+const WALLS=[ // solid blocks (buildings / planters) — keep routes readable
+  {x:430,y:250,w:110,h:26},{x:430,y:420,w:110,h:26},
+  {x:250,y:300,w:26,h:120},{x:610,y:450,w:150,h:26},
+];
+function collide(p,r){ p.x=clamp(p.x,26,W-26); p.y=clamp(p.y,26,H-26);
+  for(const w of WALLS){ const nx=clamp(p.x,w.x,w.x+w.w),ny=clamp(p.y,w.y,w.y+w.h);
+    const dx=p.x-nx,dy=p.y-ny,d=Math.hypot(dx,dy);
+    if(d<r&&d>0){p.x=nx+dx/d*r;p.y=ny+dy/d*r;} else if(d===0){p.y=w.y-r;} } }
+
+/* ---------- heist setup ---------- */
+const LOOT_SPOTS=[[660,175],[735,165],[810,180],[868,165],[660,255],[745,240],[825,260],[872,320],
+  [685,340],[775,350],[855,375],[645,430],[725,475],[835,505],[505,150],[505,545],[375,95],[375,585]];
+const LOOT_STYLE={coin:{e:'🪙',c:'#ffc93c'},cash:{e:'💵',c:'#3ddc97'},gem:{e:'💎',c:'#4cc9f0'},
+  crown:{e:'👑',c:'#ff9f1c'},pig:{e:'🐷',c:'#ff8fab'}};
+function setupHeist(target){
+  S.target=target; S.phase='scout'; S.scouted=false; S.alarm=false; S.detection=0;
+  S.bag=0; S.weight=0; S.hasPig=false; S.spottedInEscape=false; S.decoy=null;
+  S.player.x=VAN.x+70; S.player.y=VAN.y; S.player.stun=0; S.player.decoyUsed=false;
+  const table=L.lootTable(target.id,S.run);
+  const spots=LOOT_SPOTS.slice().sort(()=>Math.random()-.5);
+  S.loot=[]; let i=0;
+  for(const row of table) for(let k=0;k<row.count&&i<spots.length;k++,i++)
+    S.loot.push({kind:row.kind,value:row.value,weight:row.weight,x:spots[i][0],y:spots[i][1],taken:false,bob:Math.random()*6.28});
+  const routes=[
+    [{x:640,y:110},{x:880,y:110},{x:880,y:380},{x:640,y:380}],
+    [{x:480,y:90},{x:480,y:560},{x:300,y:560},{x:300,y:90}],
+    [{x:880,y:520},{x:560,y:520},{x:560,y:440},{x:880,y:440}],
+    [{x:760,y:250},{x:760,y:90},{x:900,y:250},{x:760,y:410}],
+  ];
+  S.guards=[];
+  for(let g=0;g<target.guards;g++){
+    const r=routes[g%routes.length];
+    S.guards.push({x:r[0].x,y:r[0].y,route:r,wp:1,angle:0,speed:78+target.heat*9,state:'patrol',slip:0,alert:0});
+  }
+  banner('🔭 SCOUT — '+target.name.toUpperCase());
+  objective('Stand on a <b>🔭 lookout ring</b> to reveal loot values, then slip in. Guards can\'t see through walls of gold… yet.');
+  syncHUD();
+}
+function startEscape(reason){
+  if(S.phase!=='grab')return;
+  S.phase='escape'; S.alarm=true; S.escapeT=35; S.spottedInEscape=S.detection>=1;
+  sfx.alarm(); banner('🚨 ESCAPE! GET TO THE VAN 🚐');
+  objective(reason+' Reach the <b>getaway van</b> before the timer ends. Dash (<b>Shift</b>) through gaps!');
+  for(const g of S.guards)g.state='chase';
+  syncHUD();
+}
+function finishEscape(){
+  const timeRatio=clamp(S.escapeT/35,0,1);
+  const clean=!S.spottedInEscape;
+  if(clean&&S.bag>0)S.clean++;
+  S.lastBank=L.bankValue(S.bag,{cleanGetaway:clean,goldenPig:S.hasPig,timeLeftRatio:timeRatio});
+  S.banked+=S.lastBank; S.phase='bank'; S.mode='bank';
+  sfx.bank(); burst(VAN.x+40,VAN.y,'#ffc93c',42);
+  $('bankCount').textContent=money(0);
+  const notes=[];
+  if(clean&&S.bag>0)notes.push('✨ Clean getaway +25%');
+  if(S.hasPig)notes.push('🐷 Golden pig bonus +15%');
+  if(timeRatio>=.5&&S.bag>0)notes.push('⏱️ Fast escape +10%');
+  $('bankNote').innerHTML=(S.bag>0?('Bag '+money(S.bag)+' → banked <b style="color:var(--gold)">'+money(S.lastBank)+'</b>. '):'Empty bag. The guards send their regards. ')
+    +notes.join(' · ')+'<br>Total banked: <b style="color:var(--text)">'+money(S.banked)+' / '+money(GOAL)+'</b>';
+  $('bankBtn').textContent = S.run>=3 ? 'See final verdict →' : 'Spend it on upgrades →';
+  showOverlay('bankOverlay');
+  let shown=0; const step=Math.max(1,S.lastBank/42);
+  const iv=setInterval(()=>{shown+=step;if(shown>=S.lastBank){shown=S.lastBank;clearInterval(iv)}
+    $('bankCount').textContent=money(shown);},26);
+  syncHUD();
+}
+function caught(g){
+  if(S.stats.grease&&g.slip<=0){ g.slip=2.5; sfx.slip(); floater(g.x,g.y-34,'🍌 SLIPPED!','#ffc93c');
+    burst(g.x,g.y,'#ffe066',16); return; }
+  sfx.caught(); S.shake=14;
+  const before=S.bag; S.bag=L.caughtPenalty(S.bag,S.phase);
+  S.weight=Math.round(S.weight*(S.bag/Math.max(1,before))*10)/10;
+  if(S.bag<before)floater(S.player.x,S.player.y-40,'💸 Dropped '+money(before-S.bag),'#ff4d6d');
+  S.player.stun=1.1; S.detection=0;
+  if(S.phase==='escape'){ S.player.x=VAN.x+190; S.player.y=VAN.y; banner('😵 CAUGHT! HALF THE BAG GONE'); }
+  else banner('😵 CAUGHT! DROPPED 30%');
+  g.state='patrol'; g.alert=0;
+  syncHUD();
+}
+
+/* ---------- UI helpers ---------- */
+function showOverlay(id){ for(const o of document.querySelectorAll('.overlay'))o.classList.toggle('show',o.id===id); }
+function hideOverlays(){ for(const o of document.querySelectorAll('.overlay'))o.classList.remove('show'); }
+let bannerTimer=null;
+function banner(t){ const b=$('banner');b.textContent=t;b.classList.add('show');
+  clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),2400); }
+function objective(html){ $('objective').innerHTML=html; }
+function floater(x,y,text,color){ S.floaters.push({x,y,text,color,t:0}); }
+function burst(x,y,color,n){ for(let i=0;i<n;i++){const a=Math.random()*6.28,v=40+Math.random()*150;
+  S.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:.5+Math.random()*.6,color,r:2+Math.random()*3});} }
+
+const PHASE_META=[['scout','🔭','Scout','pick + peek'],['grab','🎒','Grab','greed vs speed'],
+  ['escape','🚨','Escape','35s to van'],['bank','🏦','Bank','bonuses'],['upgrade','⬆️','Upgrade','spend haul']];
+function syncHUD(){
+  const idx=L.PHASES.indexOf(S.phase);
+  $('phases').innerHTML=PHASE_META.map(([id,e,name,small],i)=>
+    `<div class="phase ${i===idx?'active':i<idx?'done':''}"><span class="dot">${i<idx?'✓':e}</span>${name}<small>${small}</small></div>`).join('');
+  $('banked').textContent=money(S.banked);
+  $('goalFill').style.width=clamp(S.banked/GOAL*100,0,100)+'%';
+  $('heistLabel').textContent=(S.run||'—')+' / 3';
+  $('targetLabel').textContent=S.target?S.target.name:'Not scouted';
+  $('cleanLabel').textContent=S.clean;
+  $('bagValue').textContent=money(S.bag);
+  $('bagFill').style.width=clamp(S.weight/S.stats.maxWeight*100,0,100)+'%';
+  $('bagWeight').textContent=(Math.round(S.weight*10)/10)+' / '+S.stats.maxWeight;
+  const sp=L.speedForWeight(S.stats.speed,S.weight,S.stats.maxWeight);
+  $('speedLabel').textContent=Math.round(sp/S.stats.speed*100)+'%';
+  $('bagSub').textContent=S.weight>=S.stats.maxWeight?'FULL! Any heavier and you are furniture. RUN (E)!':
+    S.bag>0?'Heavier bag = slower thief. One more gem…?':'Empty. Greed is heavy — a full bag slows you down.';
+  const heat=S.phase==='escape'?100:Math.round(S.detection*100);
+  $('heatFill').style.width=heat+'%';
+  $('heatSub').textContent=S.phase==='escape'?'🚨 ALARM! Every guard is coming.':
+    heat>65?'⚠️ A guard is staring at you. Break line of sight!':
+    heat>25?'👀 Suspicious… freeze or sneak (C).':'Guards are sleepy.';
+  $('upgradeChips').innerHTML=S.owned.length?S.owned.map(id=>{
+    const u=L.UPGRADES.find(x=>x.id===id);return `<span class="chip">${u.icon} ${u.name}</span>`}).join('')
+    :'<span class="chip none">None yet — bank loot first</span>';
+  const t=$('timer');
+  if(S.phase==='escape'&&S.mode==='play'){t.style.display='block';
+    t.textContent='0:'+String(Math.ceil(S.escapeT)).padStart(2,'0');
+    t.className=S.escapeT<10?'hot':'';t.id='timer';}
+  else t.style.display='none';
+}
+
+/* ---------- pick screens (scout targets / upgrades) ---------- */
+function pickTarget(){
+  S.mode='pick'; S.phase='scout';
+  $('pickEyebrow').textContent='🔭 Scout · Heist '+S.run+' of 3';
+  $('pickTitle').textContent='Choose your target';
+  $('pickLede').textContent='Bigger target, richer loot, more guards. Heist 3 is where legends steal the building.';
+  const emo={piggy:'🐷',gem:'💎',bank:'🏦'};
+  $('pickCards').innerHTML=L.TARGETS.map(t=>{
+    const locked=t.id==='bank'&&S.run<3;
+    const table=L.lootTable(t.id,S.run);
+    const total=table.reduce((a,r)=>a+r.value*r.count,0);
+    return `<button class="pick" data-target="${t.id}" ${locked?'disabled':''}>
+      <span class="tag">${locked?'🔒 Heist 3':t.tag}</span><div class="emo">${emo[t.id]}</div>
+      <h3>${t.name}</h3><p>${t.desc}</p>
+      <div class="meta">👮 ${t.guards} guards · loot pool ≈ ${money(total)}</div></button>`}).join('');
+  showOverlay('pickOverlay'); syncHUD();
+  for(const b of document.querySelectorAll('[data-target]'))b.onclick=()=>{
+    sfx.click(); hideOverlays(); S.mode='play';
+    setupHeist(L.TARGETS.find(t=>t.id===b.dataset.target)); };
+}
+function pickUpgrade(){
+  S.mode='pick'; S.phase='upgrade';
+  $('pickEyebrow').textContent='⬆️ Upgrade · Banked '+money(S.banked);
+  $('pickTitle').textContent='Spend the haul';
+  $('pickLede').textContent='Upgrades are paid from your banked total — every dollar spent is a dollar away from the $6,000 goal. Choose like a thief.';
+  const pool=L.UPGRADES.filter(u=>!S.owned.includes(u.id)).sort(()=>Math.random()-.5).slice(0,3);
+  $('pickCards').innerHTML=pool.map(u=>`<button class="pick" data-up="${u.id}" ${S.banked<u.cost?'disabled':''}>
+    <span class="tag">${S.banked<u.cost?'Too pricey':'Upgrade'}</span><div class="emo">${u.icon}</div>
+    <h3>${u.name}</h3><p>${u.desc}</p><div class="cost">${money(u.cost)}</div></button>`).join('')
+    +`<button class="pick" data-up="skip"><span class="tag">Keep cash</span><div class="emo">💰</div>
+      <h3>Skip — hoard it</h3><p>Keep every dollar toward the goal. Brave. Or cheap.</p><div class="cost">$0</div></button>`;
+  showOverlay('pickOverlay'); syncHUD();
+  for(const b of document.querySelectorAll('[data-up]'))b.onclick=()=>{
+    const id=b.dataset.up; sfx.click();
+    if(id!=='skip'){ const u=L.UPGRADES.find(x=>x.id===id);
+      S.banked-=u.cost; S.stats=L.applyUpgrade(S.stats,id); S.owned.push(id);
+      banner(u.icon+' '+u.name.toUpperCase()+' INSTALLED'); }
+    hideOverlays(); S.run++; pickTarget(); };
+}
+function endGame(){
+  S.mode='end'; const g=L.grade(S.banked,GOAL);
+  $('rankLetter').textContent=g.rank;
+  $('rankTitle').textContent=g.title;
+  $('rankNote').innerHTML='Banked <b style="color:var(--gold)">'+money(S.banked)+'</b> of '+money(GOAL)
+    +' · '+S.clean+' clean getaway'+(S.clean===1?'':'s')
+    +' · '+(S.owned.length?S.owned.length+' upgrade'+(S.owned.length===1?'':'s'):'no upgrades')
+    +'<br>'+(S.banked>=GOAL?'The bank is yours. The building, the vault, the little flag on top. 🏦'
+      :'So close. One greedier grab, one cleaner escape — run it back.');
+  showOverlay('endOverlay'); syncHUD();
+}
+function newGame(){ S=freshState(); S.run=1; hideOverlays(); pickTarget(); }
+
+/* ---------- input ---------- */
+addEventListener('keydown',e=>{
+  S.keys[e.key.toLowerCase()]=true;
+  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();
+  if(S.mode!=='play')return;
+  if(e.key.toLowerCase()==='e'&&S.phase==='grab')startEscape('You called it. ');
+  if(e.key.toLowerCase()==='q')dropDecoy();
+});
+addEventListener('keyup',e=>{S.keys[e.key.toLowerCase()]=false});
+function dropDecoy(){
+  if(!S.stats.decoy||S.player.decoyUsed||S.mode!=='play')return;
+  S.player.decoyUsed=true; S.decoy={x:S.player.x,y:S.player.y,t:4};
+  sfx.pig(); banner('🐷 DECOY PIG DEPLOYED!');
+}
+let touchVec=null;
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();
+  touchVec={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};});
+cv.addEventListener('pointermove',e=>{if(!touchVec)return;const r=cv.getBoundingClientRect();
+  touchVec={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};});
+addEventListener('pointerup',()=>touchVec=null);
+$('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();tryDash();});
+function tryDash(){ const p=S.player;
+  if(p.dashCd>0||p.stun>0||S.mode!=='play')return;
+  p.dashT=.22; p.dashCd=S.stats.dashCooldown/1000; sfx.dash();
+  if(S.stats.smokeDash){S.detection=Math.max(0,S.detection-.6);burst(p.x,p.y,'#cfd8ff',18);} }
+
+/* ---------- update ---------- */
+function update(dt){
+  S.time+=dt;
+  for(const pt of S.particles){pt.t+=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vx*=.92;pt.vy*=.92;}
+  S.particles=S.particles.filter(p=>p.t<p.life);
+  for(const f of S.floaters){f.t+=dt;f.y-=34*dt;}
+  S.floaters=S.floaters.filter(f=>f.t<1.4);
+  if(S.mode!=='play')return;
+  const p=S.player;
+  p.stun=Math.max(0,p.stun-dt); p.dashCd=Math.max(0,p.dashCd-dt); p.dashT=Math.max(0,p.dashT-dt);
+  S.shake=Math.max(0,S.shake-dt*30);
+  if(S.decoy){S.decoy.t-=dt;if(S.decoy.t<=0)S.decoy=null;}
+
+  let mx=(S.keys['d']||S.keys['arrowright']?1:0)-(S.keys['a']||S.keys['arrowleft']?1:0);
+  let my=(S.keys['s']||S.keys['arrowdown']?1:0)-(S.keys['w']||S.keys['arrowup']?1:0);
+  if(touchVec){const dx=touchVec.x-p.x,dy=touchVec.y-p.y,d=Math.hypot(dx,dy);
+    if(d>18){mx=dx/d;my=dy/d;}}
+  const sneaking=!!S.keys['c'];
+  if((S.keys['shift']||S.keys[' '])&&(mx||my))tryDash();
+  if(p.stun<=0&&(mx||my)){
+    const m=Math.hypot(mx,my); mx/=m; my/=m; p.angle=Math.atan2(my,mx);
+    let sp=L.speedForWeight(S.stats.speed,S.weight,S.stats.maxWeight);
+    if(sneaking)sp*=.55;
+    if(p.dashT>0)sp*=2.15;
+    p.x+=mx*sp*dt; p.y+=my*sp*dt; collide(p,17);
+    if(p.dashT>0&&Math.random()<.7)S.particles.push({x:p.x,y:p.y+10,vx:-mx*40,vy:20,t:0,life:.35,color:'#9aa7d4',r:3});
+  }
+
+  /* scout → grab */
+  if(S.phase==='scout'){
+    for(const lo of LOOKOUTS)if(Math.hypot(p.x-lo.x,p.y-lo.y)<42&&!S.scouted){
+      S.scouted=true; S.phase='grab'; sfx.gem(); burst(p.x,p.y,'#4cc9f0',22);
+      banner('🎒 GRAB! FILL THE BAG');
+      objective('Grab loot — <b>heavier = slower</b>. The 🐷 golden pig sets off the alarm. Press <b>E</b> to run when greedy enough.');
+      syncHUD();
+    }
+  }
+  /* loot pickup (+ magnet) */
+  if(S.phase==='grab'||S.phase==='escape'){
+    for(const it of S.loot){ if(it.taken)continue;
+      const d=dist(p,it);
+      if(S.stats.magnet&&d<S.stats.magnet&&d>30&&L.canCarry(S.weight,it.weight,S.stats.maxWeight)){
+        it.x+=(p.x-it.x)*dt*5; it.y+=(p.y-it.y)*dt*5; }
+      if(d<30){
+        if(!L.canCarry(S.weight,it.weight,S.stats.maxWeight)){
+          if(S.time-(it.warnT||0)>1.2){it.warnT=S.time;floater(it.x,it.y-26,'🎒 BAG FULL — RUN (E)!','#ff4d6d');}
+          continue;
+        }
+        it.taken=true; S.bag+=it.value; S.weight+=it.weight;
+        floater(it.x,it.y-24,'+'+money(it.value),LOOT_STYLE[it.kind].c);
+        burst(it.x,it.y,LOOT_STYLE[it.kind].c,10);
+        if(it.kind==='pig'){S.hasPig=true;sfx.pig();startEscape('🐷 You grabbed the golden pig!');}
+        else if(it.kind==='gem'||it.kind==='crown')sfx.gem(); else sfx.coin();
+        syncHUD();
+      }
+    }
+  }
+  /* guards */
+  let seenRate=0;
+  for(const g of S.guards){
+    g.slip=Math.max(0,g.slip-dt);
+    if(g.slip>0)continue;
+    const target=S.decoy||p;
+    let tx,ty,sp=g.speed;
+    if(S.phase==='escape'||g.state==='chase'){tx=target.x;ty=target.y;sp=g.speed*1.55;}
+    else{const wp=g.route[g.wp];tx=wp.x;ty=wp.y;
+      if(Math.hypot(g.x-tx,g.y-ty)<16)g.wp=(g.wp+1)%g.route.length;}
+    const dx=tx-g.x,dy=ty-g.y,d=Math.hypot(dx,dy);
+    if(d>4){g.angle=Math.atan2(dy,dx);g.x+=dx/d*sp*dt;g.y+=dy/d*sp*dt;collide(g,16);}
+    if(S.phase==='grab'||S.phase==='scout'){
+      const v=L.inVisionCone(g,p,175,.62);
+      if(v.seen)seenRate=Math.max(seenRate,L.detectionRate(v.distance,175,sneaking)*S.stats.stealth);
+    }
+    if(S.phase==='escape'&&L.inVisionCone(g,p,200,.8).seen)S.spottedInEscape=true;
+    if(!S.demo&&dist(g,p)<32&&p.stun<=0&&(S.phase==='grab'||S.phase==='escape')&&!S.decoy)caught(g);
+  }
+  if(S.phase==='grab'&&!S.demo){
+    if(seenRate>0){S.detection=clamp(S.detection+seenRate*dt,0,1);
+      if(S.detection>=1)startEscape('👮 Spotted!');}
+    else S.detection=clamp(S.detection-dt*.45,0,1);
+    if(Math.round(S.time*4)!==Math.round((S.time-dt)*4))syncHUD();
+  }
+  /* escape timer + van */
+  if(S.phase==='escape'){
+    S.escapeT-=dt;
+    if(Math.round(S.escapeT*4)!==Math.round((S.escapeT+dt)*4))syncHUD();
+    if(Math.hypot(p.x-(VAN.x+40),p.y-VAN.y)<58){finishEscape();return;}
+    if(S.escapeT<=0){banner('⏰ TIME UP — BAG CONFISCATED');S.bag=0;S.weight=0;S.hasPig=false;finishEscape();return;}
+  }
+}
+
+/* ---------- draw ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function draw(){
+  ctx.save();
+  if(S.shake>0)ctx.translate((Math.random()-.5)*S.shake,(Math.random()-.5)*S.shake);
+  /* ground: night plaza */
+  const grd=ctx.createLinearGradient(0,0,W,H);
+  grd.addColorStop(0,'#16204a');grd.addColorStop(.55,'#131c40');grd.addColorStop(1,'#0f1736');
+  ctx.fillStyle=grd;ctx.fillRect(-20,-20,W+40,H+40);
+  ctx.strokeStyle='rgba(120,140,220,.09)';ctx.lineWidth=1;
+  for(let x=0;x<=W;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<=H;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  /* road to van */
+  ctx.fillStyle='#1b2652';rr(0,478,W,92,0);ctx.fill();
+  ctx.strokeStyle='rgba(255,201,60,.5)';ctx.setLineDash([22,18]);ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(0,524);ctx.lineTo(W,524);ctx.stroke();ctx.setLineDash([]);
+  /* bank building */
+  const bz=BANK_ZONE;
+  ctx.fillStyle='rgba(0,0,0,.35)';rr(bz.x+10,bz.y+14,bz.w,bz.h,18);ctx.fill();
+  const bg=ctx.createLinearGradient(bz.x,bz.y,bz.x,bz.y+bz.h);
+  bg.addColorStop(0,'#2b3a7d');bg.addColorStop(1,'#1d2960');
+  ctx.fillStyle=bg;rr(bz.x,bz.y,bz.w,bz.h,18);ctx.fill();
+  ctx.strokeStyle=S.alarm?(Math.sin(S.time*10)>0?'#ff4d6d':'#ffc93c'):'#ffc93c';ctx.lineWidth=3;
+  rr(bz.x,bz.y,bz.w,bz.h,18);ctx.stroke();
+  ctx.fillStyle='#ffc93c';ctx.font='900 25px "Segoe UI",sans-serif';ctx.textAlign='center';
+  ctx.fillText('🏦 '+(S.target?S.target.name.toUpperCase():'THE BANK'),bz.x+bz.w/2,bz.y+38);
+  ctx.fillStyle='rgba(238,241,255,.75)';ctx.font='700 12px "Segoe UI",sans-serif';
+  ctx.fillText(S.alarm?'🚨 ALARM 🚨':'est. tonight · vault open · guards sleepy',bz.x+bz.w/2,bz.y+58);
+  for(let i=0;i<5;i++){ctx.fillStyle='rgba(238,241,255,.16)';
+    rr(bz.x+26+i*56,bz.y+72,20,bz.h-96,8);ctx.fill();}
+  /* plaza decor: houses, trees, lamps, fountain */
+  const houses=[[70,80,'🏠'],[185,70,'🏡'],[70,215,'🏠'],[180,350,'🏡'],[60,370,'🏠'],[470,330,'⛲']];
+  for(const [hx,hy,he] of houses){ctx.fillStyle='rgba(0,0,0,.28)';rr(hx-34,hy-24,76,62,12);ctx.fill();
+    ctx.fillStyle='#1d2960';rr(hx-38,hy-28,76,62,12);ctx.fill();
+    ctx.strokeStyle='#33438a';ctx.lineWidth=2;rr(hx-38,hy-28,76,62,12);ctx.stroke();
+    ctx.font='34px sans-serif';ctx.textAlign='center';ctx.fillText(he,hx,hy+13);}
+  const trees=[[300,200],[300,410],[560,180],[560,390],[140,455],[905,455],[905,60],[420,600]];
+  for(const [tx2,ty2] of trees){ctx.beginPath();ctx.arc(tx2,ty2,26,0,6.29);
+    ctx.fillStyle='rgba(61,220,151,.10)';ctx.fill();
+    ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('🌳',tx2,ty2+11);}
+  const lamps=[[250,140],[250,470],[575,300],[905,250],[120,300]];
+  for(const [lx,ly] of lamps){const lg=ctx.createRadialGradient(lx,ly,2,lx,ly,54);
+    lg.addColorStop(0,'rgba(255,220,130,.34)');lg.addColorStop(1,'rgba(255,220,130,0)');
+    ctx.fillStyle=lg;ctx.beginPath();ctx.arc(lx,ly,54,0,6.29);ctx.fill();
+    ctx.font='19px sans-serif';ctx.textAlign='center';ctx.fillText('💡',lx,ly+7);}
+  /* walls / planters */
+  for(const w of WALLS){ctx.fillStyle='rgba(0,0,0,.3)';rr(w.x+4,w.y+6,w.w,w.h,9);ctx.fill();
+    ctx.fillStyle='#24306b';rr(w.x,w.y,w.w,w.h,9);ctx.fill();
+    ctx.strokeStyle='#3a4a94';ctx.lineWidth=2;rr(w.x,w.y,w.w,w.h,9);ctx.stroke();
+    ctx.font='15px sans-serif';ctx.textAlign='center';
+    const n=Math.max(1,Math.floor(Math.max(w.w,w.h)/44));
+    for(let i=0;i<n;i++){const horiz=w.w>=w.h;
+      ctx.fillText('🌿',horiz?w.x+24+i*44:w.x+w.w/2,horiz?w.y+w.h/2+5:w.y+26+i*44);}}
+  /* lookout rings */
+  for(const lo of LOOKOUTS){
+    const active=S.phase==='scout';
+    ctx.beginPath();ctx.arc(lo.x,lo.y,42,0,6.29);
+    ctx.fillStyle=active?'rgba(76,201,240,.14)':'rgba(76,201,240,.05)';ctx.fill();
+    ctx.strokeStyle=active?'#4cc9f0':'rgba(76,201,240,.35)';ctx.lineWidth=2.5;
+    ctx.setLineDash([8,7]);ctx.lineDashOffset=-S.time*26;ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(lo.x,lo.y,19,0,6.29);ctx.fillStyle='rgba(76,201,240,.22)';ctx.fill();ctx.font='23px sans-serif';ctx.textAlign='center';ctx.fillText('🔭',lo.x,lo.y+8);
+    if(active){ctx.fillStyle='#4cc9f0';ctx.font='800 11px "Segoe UI",sans-serif';
+      ctx.fillText('SCOUT HERE',lo.x,lo.y+62);}
+  }
+  /* van */
+  ctx.fillStyle='rgba(0,0,0,.4)';rr(VAN.x-46,VAN.y-20,VAN.w,VAN.h,14);ctx.fill();
+  const vg=ctx.createLinearGradient(VAN.x,VAN.y-30,VAN.x,VAN.y+30);
+  vg.addColorStop(0,'#3ddc97');vg.addColorStop(1,'#1f9d6c');
+  ctx.fillStyle=vg;rr(VAN.x-52,VAN.y-28,VAN.w,VAN.h,14);ctx.fill();
+  ctx.fillStyle='#bfe9ff';rr(VAN.x+18,VAN.y-19,26,38,8);ctx.fill();ctx.fillStyle='rgba(11,16,38,.25)';rr(VAN.x+18,VAN.y-19,26,12,8);ctx.fill();
+  ctx.beginPath();ctx.arc(VAN.x-18,VAN.y,21,0,6.29);ctx.fillStyle='rgba(234,255,245,.92)';ctx.fill();ctx.font='27px sans-serif';ctx.textAlign='center';ctx.fillText('🚐',VAN.x-18,VAN.y+10);
+  ctx.fillStyle='#eafff5';ctx.font='900 12px "Segoe UI",sans-serif';
+  ctx.fillText('GETAWAY',VAN.x,VAN.y+46);
+  if(S.phase==='escape'){ctx.beginPath();ctx.arc(VAN.x+40,VAN.y,58+Math.sin(S.time*7)*6,0,6.29);
+    ctx.strokeStyle='#3ddc97';ctx.lineWidth=3;ctx.stroke();}
+  /* loot */
+  for(const it of S.loot){if(it.taken)continue;
+    const bobY=Math.sin(S.time*3+it.bob)*4, st=LOOT_STYLE[it.kind];
+    ctx.beginPath();ctx.ellipse(it.x,it.y+16,17,6,0,0,6.29);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill();
+    ctx.beginPath();ctx.arc(it.x,it.y+bobY,it.kind==='pig'?25:20,0,6.29);
+    ctx.fillStyle='rgba(11,16,38,.82)';ctx.fill();
+    ctx.strokeStyle=st.c;ctx.lineWidth=2;ctx.stroke();
+    ctx.font=(it.kind==='pig'?'27px':'21px')+' sans-serif';ctx.textAlign='center';
+    ctx.fillText(st.e,it.x,it.y+bobY+8);
+    ctx.font='800 11.5px "Segoe UI",sans-serif';
+    ctx.fillStyle=S.scouted||S.phase!=='scout'?st.c:'#9aa7d4';
+    ctx.fillText(S.scouted||S.phase!=='scout'?money(it.value):'???',it.x,it.y+bobY+36);
+  }
+  /* decoy */
+  if(S.decoy){ctx.font='34px sans-serif';ctx.textAlign='center';
+    ctx.fillText('🐷',S.decoy.x,S.decoy.y+Math.sin(S.time*9)*4);
+    ctx.fillStyle='#ff8fab';ctx.font='800 11px "Segoe UI",sans-serif';
+    ctx.fillText('DECOY!',S.decoy.x,S.decoy.y+30);}
+  /* guard vision cones */
+  for(const g of S.guards){if(g.slip>0)continue;
+    const range=S.phase==='escape'?200:175,half=S.phase==='escape'?.8:.62;
+    const cg=ctx.createRadialGradient(g.x,g.y,10,g.x,g.y,range);
+    const danger=S.phase==='escape'||S.detection>.55;
+    cg.addColorStop(0,danger?'rgba(255,77,109,.34)':'rgba(255,201,60,.30)');
+    cg.addColorStop(1,'rgba(255,201,60,0)');
+    ctx.beginPath();ctx.moveTo(g.x,g.y);
+    ctx.arc(g.x,g.y,range,g.angle-half,g.angle+half);ctx.closePath();
+    ctx.fillStyle=cg;ctx.fill();
+  }
+  /* guards */
+  for(const g of S.guards){
+    ctx.beginPath();ctx.ellipse(g.x,g.y+18,17,6,0,0,6.29);ctx.fillStyle='rgba(0,0,0,.4)';ctx.fill();
+    ctx.beginPath();ctx.arc(g.x,g.y,18,0,6.29);
+    ctx.fillStyle=g.slip>0?'#5a6aa8':'#2f4bd8';ctx.fill();
+    ctx.strokeStyle='#eef1ff';ctx.lineWidth=2.5;ctx.stroke();
+    ctx.font='21px sans-serif';ctx.textAlign='center';
+    ctx.fillText(g.slip>0?'💫':'⭐',g.x,g.y+8);
+    if(S.phase==='grab'&&S.detection>.12){ctx.font='900 19px sans-serif';
+      ctx.fillStyle=S.detection>.65?'#ff4d6d':'#ffc93c';
+      ctx.fillText(S.detection>.65?'!':'?',g.x,g.y-28);}
+  }
+  /* player */
+  const p=S.player, bagScale=1+S.weight/S.stats.maxWeight*.9;
+  ctx.beginPath();ctx.ellipse(p.x,p.y+19,18,6,0,0,6.29);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fill();
+  if(p.dashCd<=0&&S.mode==='play'){ctx.beginPath();ctx.arc(p.x,p.y,27+Math.sin(S.time*6)*2,0,6.29);
+    ctx.strokeStyle='rgba(61,220,151,.55)';ctx.lineWidth=2;ctx.stroke();}
+  ctx.save();ctx.translate(p.x-Math.cos(p.angle)*17,p.y-Math.sin(p.angle)*15+3);
+  ctx.scale(bagScale,bagScale);ctx.font='23px sans-serif';ctx.textAlign='center';
+  ctx.fillText('🎒',0,8);ctx.restore();
+  ctx.beginPath();ctx.arc(p.x,p.y,19,0,6.29);
+  const pg=ctx.createRadialGradient(p.x-6,p.y-7,4,p.x,p.y,20);
+  pg.addColorStop(0,'#ffe9a8');pg.addColorStop(1,'#ff9f1c');
+  ctx.fillStyle=p.stun>0?'#8b93b8':pg;ctx.fill();
+  ctx.strokeStyle='#0b1026';ctx.lineWidth=3;ctx.stroke();
+  ctx.font='23px sans-serif';ctx.textAlign='center';
+  ctx.fillText(p.stun>0?'😵':'🦝',p.x,p.y+8);
+  if(S.detection>0&&S.phase==='grab'){
+    ctx.fillStyle='rgba(11,16,38,.8)';rr(p.x-30,p.y-46,60,9,5);ctx.fill();
+    ctx.fillStyle=S.detection>.65?'#ff4d6d':'#ffc93c';
+    rr(p.x-28,p.y-44,56*S.detection,5,3);ctx.fill();}
+  /* particles + floaters */
+  for(const pt of S.particles){ctx.globalAlpha=1-pt.t/pt.life;
+    ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r,0,6.29);ctx.fillStyle=pt.color;ctx.fill();}
+  ctx.globalAlpha=1;
+  ctx.font='900 16px "Segoe UI",sans-serif';ctx.textAlign='center';
+  for(const f of S.floaters){ctx.globalAlpha=1-f.t/1.4;
+    ctx.strokeStyle='rgba(11,16,38,.9)';ctx.lineWidth=4;ctx.strokeText(f.text,f.x,f.y);
+    ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);}
+  ctx.globalAlpha=1;
+  if(S.alarm&&S.phase==='escape'){
+    const vg2=ctx.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.85);
+    vg2.addColorStop(0,'rgba(255,77,109,0)');
+    vg2.addColorStop(1,'rgba(255,77,109,'+(.16+Math.sin(S.time*8)*.08)+')');
+    ctx.fillStyle=vg2;ctx.fillRect(0,0,W,H);}
+  ctx.restore();
+}
+
+/* ---------- wiring + loop ---------- */
+$('startBtn').onclick=()=>{sfx.click();newGame();};
+$('againBtn').onclick=()=>{sfx.click();newGame();};
+$('restartBtn').onclick=()=>{sfx.click();S=freshState();showOverlay('menuOverlay');
+  objective('Pick a target to start scouting.');syncHUD();};
+$('bankBtn').onclick=()=>{sfx.click();hideOverlays();
+  if(S.run>=3)endGame();else pickUpgrade();};
+$('soundBtn').onclick=()=>{audioOn=!audioOn;$('soundBtn').textContent=audioOn?'🔊 Sound':'🔇 Muted';};
+$('helpBtn').onclick=()=>{S=freshState();showOverlay('menuOverlay');syncHUD();};
+syncHUD();
+
+/* demo state for screenshot / quick taste: ?demo=1 */
+if(new URLSearchParams(location.search).has('demo')){
+  S.demo=true;S.run=2;S.banked=2850;S.clean=1;S.owned=['sneakers'];
+  S.stats=L.applyUpgrade(S.stats,'sneakers');
+  hideOverlays();S.mode='play';
+  setupHeist(L.TARGETS[1]);
+  S.scouted=true;S.phase='grab';S.detection=.42;
+  S.player.x=700;S.player.y=300;S.bag=1240;S.weight=8;
+  S.loot[0].taken=true;S.loot[1].taken=true;S.loot[2].taken=true;
+  objective('Grab loot — <b>heavier = slower</b>. The 🐷 golden pig sets off the alarm. Press <b>E</b> to run when greedy enough.');
+  banner('🎒 GRAB! FILL THE BAG');syncHUD();
+}
+let last=performance.now();
+function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
