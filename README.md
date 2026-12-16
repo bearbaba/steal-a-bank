@@ -25,3 +25,5 @@ Run `node --test tests/*.test.mjs`. The game tests execute the inline game scrip
 1. Build the final job first. Prove pickup, building movement, a visible empty lot, one patrol, pursuit, van delivery and failure restart in the editor.
 2. Add the two approach choices and a gear reward. Keep the finale playable on its own if earlier raids have to be cut.
 3. Test in the published Studio client with new players. Record time to understand the objective, timeouts, catches, delivery rate, score and voluntary replays. Rebalance the timer for Studio distances.
+
+The [Studio handoff](studio/README.md) contains the portable gameplay module, dependency checklist and acceptance tests.

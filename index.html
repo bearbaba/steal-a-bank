@@ -272,7 +272,7 @@ footer a{color:var(--sky)}
   <span>Original IP · Solo · Jury-scored gameplay, no likes needed</span>
 </footer>
 
-<script src="logic.js"></script>
+<script src="logic.js?v=rolling-2"></script>
 <script>
 'use strict';
 const L = window.StealLogic;
@@ -440,7 +440,7 @@ function caught(g){
   const ka=Math.atan2(g.y-S.player.y,g.x-S.player.x);
   g.x+=Math.cos(ka)*130; g.y+=Math.sin(ka)*130; collide(g,16); g.stunT=1.2;
   if(S.phase==='escape'){ banner('😵 CAUGHT! HALF OF LOOSE CASH LOST'); }
-  else banner('😵 CAUGHT! DROPPED 30%');
+  else banner(before ? "😵 CAUGHT! DROPPED 30%" : "😵 TAGGED! DASH AWAY");
   g.state='patrol'; g.alert=0;
   syncHUD();
 }
