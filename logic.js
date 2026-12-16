@@ -82,7 +82,7 @@
   const UPGRADES = [
     { id: 'sneakers', icon: '👟', name: 'Silent Sneakers', desc: '+12% move speed, guards spot you 25% slower.', cost: 400 },
     { id: 'bigbag', icon: '🎒', name: 'Bottomless Bag', desc: '+60% carry capacity. Greed, unlocked.', cost: 500 },
-    { id: 'smoke', icon: '💨', name: 'Smoke Dash', desc: 'Dash recharges 60% faster and breaks guard lock.', cost: 450 },
+    { id: 'smoke', icon: '💨', name: 'Smoke Dash', desc: '60% shorter cooldown. Dash removes 60 points of suspicion.', cost: 450 },
     { id: 'magnet', icon: '🧲', name: 'Loot Magnet', desc: 'Nearby loot slides into your bag.', cost: 350 },
     { id: 'grease', icon: '🍌', name: 'Banana Grease', desc: 'Guards who touch you slip and fall for 2.5s.', cost: 550 },
     { id: 'decoy', icon: '🐷', name: 'Decoy Pig', desc: 'Once per heist, a fake pig draws every guard away.', cost: 600 },
@@ -104,7 +104,7 @@
 
   const TARGETS = [
     { id: 'piggy', name: 'Piggy Corner', tag: 'Warm-up', guards: 2, lootMult: 1, heat: 1, desc: 'A sleepy savings shop. Learn the ropes, fill the bag.' },
-    { id: 'gem', name: 'Gem Vault', tag: 'Spicy', guards: 3, lootMult: 1.7, heat: 2, desc: 'Cameras sweep, gems glitter. Heavier, richer, riskier.' },
+    { id: 'gem', name: 'Gem Vault', tag: 'Spicy', guards: 3, lootMult: 1.7, heat: 2, desc: 'Detour around the roadblock for richer loot.' },
     { id: 'bank', name: 'THE BANK ITSELF', tag: 'Finale', guards: 4, lootMult: 2.6, heat: 3, desc: 'Don\'t rob the bank. Steal the whole bank.' },
   ];
 
@@ -138,3 +138,4 @@
 
   return { PHASES, nextPhase, speedForWeight, canCarry, detectionRate, angleDiff, inVisionCone, bankValue, caughtPenalty, consolationValue, heatMultiplier, lootRevealed, REVEAL_RADIUS, IFRAME_SECONDS, VAN_SAFE_RADIUS, UPGRADES, applyUpgrade, TARGETS, lootTable, grade, rubricTotal };
 });
+

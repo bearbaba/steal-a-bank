@@ -119,7 +119,7 @@ footer a{color:var(--sky)}
     <div class="mark">🏦</div>
     <div>
       <h1>STEAL A <span>BANK</span></h1>
-      <p>Don't rob the bank. Steal the whole bank. · 3 heists · 3 minutes · one very heavy bag</p>
+      <p>Don't rob the bank. Steal the whole bank. · One bank · Three jobs · one very heavy bag</p>
     </div>
   </div>
   <div class="head-actions">
@@ -138,7 +138,7 @@ footer a{color:var(--sky)}
     <section class="card">
       <h2>Banked</h2>
       <div class="big-money" id="banked">$0</div>
-      <div class="sub">Goal: bank <b style="color:var(--text)">$6,000</b> in 3 heists</div>
+      <div class="sub">Goal: bank <b style="color:var(--text)">$6,000</b> + tow the bank</div>
       <div class="bar"><i id="goalFill" style="width:0%"></i></div>
       <div class="stat-row" style="margin-top:10px"><span>Heist</span><b id="heistLabel">— / 3</b></div>
       <div class="stat-row"><span>Target</span><b id="targetLabel">Not scouted</b></div>
@@ -162,7 +162,7 @@ footer a{color:var(--sky)}
       <div class="keys">
         <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows — move<br>
         <kbd>Shift</kbd> / <kbd>Space</kbd> — dash &nbsp; <kbd>C</kbd> — sneak<br>
-        <kbd>E</kbd> — RUN! (start escape) &nbsp; <kbd>Q</kbd> — decoy pig<br>
+        <kbd>E</kbd> — start pursuit early &nbsp; <kbd>Q</kbd> — decoy pig<br>
         Touch: drag to move, tap DASH
       </div>
     </section>
@@ -171,20 +171,18 @@ footer a{color:var(--sky)}
   <section class="stage" id="stage">
     <canvas id="game" width="960" height="640"></canvas>
     <div id="banner"></div>
-    <div id="timer">0:35</div>
+    <div id="timer">0:12</div>
     <div id="objective">Pick a target to start scouting.</div>
     <button id="dashBtn">DASH</button>
 
     <div class="overlay show" id="menuOverlay">
       <div class="sheet">
-        <div class="eyebrow">A steal-and-escape game in 3 minutes</div>
+        <div class="eyebrow">One bank • Two raids • One big getaway</div>
         <h2>Don't rob the bank.<br><span>Steal the whole bank.</span></h2>
-        <p class="lede">Scout the target, grab more than you can carry, outrun the guards,
-          bank the haul, buy upgrades — then come back for the building itself.
-          Bank <b style="color:var(--gold)">$6,000</b> across 3 heists.</p>
+        <p class="lede">Raid the district twice to gear up. On the final job, grab the golden pig inside the bank to put the building on wheels. Tow it home with <b style="color:var(--gold)">$6,000</b> total.</p>
         <div class="loop"><span>🔭 Scout</span><i>→</i><span>🎒 Grab</span><i>→</i><span>🚨 Escape</span><i>→</i><span>🏦 Bank</span><i>→</i><span>⬆️ Upgrade</span><i>↻</i></div>
         <button class="cta" id="startBtn">Start Heist 1 →</button>
-        <div class="sub" style="margin-top:12px">WASD to move · Shift to dash · E to run · The golden pig triggers the alarm 🐷</div>
+        <div class="sub" style="margin-top:12px">WASD to move · Shift to dash · E after looting · The golden pig triggers the alarm 🐷</div>
       </div>
     </div>
 
@@ -202,7 +200,7 @@ footer a{color:var(--sky)}
         <div class="eyebrow">Banked</div>
         <div class="bank-count" id="bankCount">$0</div>
         <p class="lede" id="bankNote"></p>
-        <button class="cta" id="bankBtn">Spend it on upgrades →</button>
+        <button class="cta" id="bankBtn">Choose gear →</button>
       </div>
     </div>
 
@@ -212,9 +210,9 @@ footer a{color:var(--sky)}
         <h2 style="font-size:clamp(28px,4vw,40px)">Steal the <span>whole bank</span></h2>
         <p class="lede" style="margin:0">🔭 <b>Scout</b> — stand on a lookout ring; loot values only reveal within sight radius.<br>
         🎒 <b>Grab</b> — heavier bag = slower thief. Every pickup raises the heat: guards spot you faster.<br>
-        🐷 The golden pig triggers the alarm. Press <b>E</b> to run whenever you're greedy enough.<br>
-        🚨 <b>Escape</b> — 35 seconds to the van. Caught? You drop loot but get 1.5s of mercy, and guards can't camp the van. Time out and you still bank 20% consolation.<br>
-        🏦 <b>Bank</b> bonuses: clean getaway +25%, pig +15%, fast +10%. Spend on upgrades, repeat ×3, bank $6,000.</p>
+        🐷 The pig, detection or crossing the exit line with loot triggers pursuit. E starts it early.<br>
+        🚨 <b>Escape</b> — 12 seconds to the van. Caught? You drop loot but get 1.5s of mercy, and guards can't camp the van. The rolling vault shields $2,000 from guards. Time out and keep 20%.<br>
+        🏦 <b>Bank</b> bonuses: clean getaway +25%, pig +15%, fast +10%. Spend separate gear credits. Tow the bank on job 3 and bank $6,000 total.</p>
         <div class="keys" style="margin-top:14px"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Shift</kbd> dash · <kbd>C</kbd> sneak · <kbd>E</kbd> run · <kbd>Q</kbd> decoy pig · Touch: drag + DASH</div>
         <button class="cta" id="helpClose">Got it →</button>
       </div>
@@ -267,7 +265,7 @@ const sfx={coin:()=>beep(1180,.07,'sine',.04),gem:()=>{beep(880,.08);setTimeout(
 const BASE_STATS={speed:215,maxWeight:14,dashCooldown:1600,stealth:1,magnet:0};
 let S;
 function freshState(){ return {
-  mode:'menu', phase:'scout', run:0, banked:0, clean:0, target:null,
+  mode:'menu', phase:'scout', run:0, credits:0, banked:0, clean:0, target:null,
   stats:Object.assign({},BASE_STATS), owned:[], bag:0, weight:0, hasPig:false,
   player:{x:230,y:520,vx:0,vy:0,angle:0,stun:0,dashT:0,dashCd:0,decoyUsed:false,iframe:0}, pickups:0,
   guards:[], loot:[], particles:[], floaters:[], keys:{}, touch:null,
@@ -279,10 +277,45 @@ S=freshState();
 const VAN={x:96,y:520,w:104,h:56};
 const LOOKOUTS=[{x:330,y:150},{x:330,y:500}];
 const BANK_ZONE={x:600,y:70,w:300,h:330};
-const WALLS=[ // solid blocks (buildings / planters) — keep routes readable
+let WALLS;
+const BASE_WALLS=[ // solid blocks (buildings / planters) — keep routes readable
   {x:430,y:250,w:110,h:26},{x:430,y:420,w:110,h:26},
   {x:250,y:300,w:26,h:120},{x:610,y:450,w:150,h:26},
 ];
+WALLS=BASE_WALLS;
+// Segment vs expanded rectangles. Use the same walls for sight and pursuit.
+function clearLine(a,b,pad=0){
+  return !WALLS.some(w=>{
+    let near=0,far=1;
+    for(const [k,size] of [['x','w'],['y','h']]){
+      const d=b[k]-a[k],lo=w[k]-pad-a[k],hi=lo+w[size]+2*pad;
+      if(!d){if(lo>0||hi<0)return false;continue;}
+      near=Math.max(near,Math.min(lo/d,hi/d));far=Math.min(far,Math.max(lo/d,hi/d));
+      if(near>far)return false;
+    }
+    return true;
+  });
+}
+let corners=[];
+function steer(g,target){
+  if(clearLine(g,target,15)){g.via=null;return target;}
+  if(g.via&&dist(g,g.via)>6&&S.time<g.refresh&&clearLine(g,g.via,15))return g.via;
+  // Shortest visible route through planter corners.
+  const nodes=[g,...corners,target],cost=nodes.map(()=>Infinity),first=[],done=new Set();
+  cost[0]=0;
+  while(true){
+    let i=-1;
+    for(let j=0;j<nodes.length;j++)if(!done.has(j)&&cost[j]<(i<0?Infinity:cost[i]))i=j;
+    if(i<0)return target;
+    if(nodes[i]===target){g.via=first[i];g.refresh=S.time+.22;return g.via;}
+    done.add(i);
+    for(let j=1;j<nodes.length;j++){
+      if(done.has(j))continue;
+      const c=cost[i]+dist(nodes[i],nodes[j]);
+      if(c<cost[j]&&clearLine(nodes[i],nodes[j],15)){cost[j]=c;first[j]=first[i]||nodes[j];}
+    }
+  }
+}
 function collide(p,r){ p.x=clamp(p.x,26,W-26); p.y=clamp(p.y,26,H-26);
   for(const w of WALLS){ const nx=clamp(p.x,w.x,w.x+w.w),ny=clamp(p.y,w.y,w.y+w.h);
     const dx=p.x-nx,dy=p.y-ny,d=Math.hypot(dx,dy);
@@ -290,22 +323,30 @@ function collide(p,r){ p.x=clamp(p.x,26,W-26); p.y=clamp(p.y,26,H-26);
 
 /* ---------- heist setup ---------- */
 const LOOT_SPOTS=[[660,175],[735,165],[810,180],[868,165],[660,255],[745,240],[825,260],[872,320],
-  [685,340],[775,350],[855,375],[645,430],[725,475],[835,505],[505,150],[505,545],[375,95],[375,585]];
+  [685,340],[775,350],[855,375],[645,430],[725,510],[835,505],[588,150],[621,565],[587,330],[851,575]];
 const LOOT_STYLE={coin:{e:'🪙',c:'#ffc93c'},cash:{e:'💵',c:'#3ddc97'},gem:{e:'💎',c:'#4cc9f0'},
   crown:{e:'👑',c:'#ff9f1c'},pig:{e:'🐷',c:'#ff8fab'}};
 function setupHeist(target){
+  S.tow=null; S.tagged=false; S.delivered=false; S.route=null;
+  WALLS=BASE_WALLS.slice();
+  if(target.id==='gem')WALLS.push({x:535,y:485,w:26,h:96});
+  corners=WALLS.flatMap(w=>[w.x-19,w.x+w.w+19].flatMap(x=>[w.y-19,w.y+w.h+19].map(y=>({x,y}))));
   S.target=target; S.phase='scout'; S.scouted=false; S.alarm=false; S.detection=0;
   S.bag=0; S.weight=0; S.hasPig=false; S.spottedInEscape=false; S.decoy=null;
-  S.player.x=VAN.x+150; S.player.y=VAN.y-6; S.player.stun=0; S.player.iframe=0; S.pickups=0; S.player.decoyUsed=false;
+  S.player.x=VAN.x+150; S.player.y=VAN.y-6; S.player.dashT=0; S.player.dashCd=0; S.player.stun=0; S.player.iframe=0; S.pickups=0; S.player.decoyUsed=false;
   const table=L.lootTable(target.id,S.run);
-  const spots=LOOT_SPOTS.slice().sort(()=>Math.random()-.5);
+  const spots=LOOT_SPOTS.slice();
+  // Keep the pig inside the vault, away from spawn.
+  const pigSpot=spots.splice(Math.floor(Math.random()*11),1)[0];
+  for(let j=spots.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[spots[j],spots[k]]=[spots[k],spots[j]];}
+  spots.push(pigSpot);
   S.loot=[]; let i=0;
   for(const row of table) for(let k=0;k<row.count&&i<spots.length;k++,i++)
     S.loot.push({kind:row.kind,value:row.value,weight:row.weight,x:spots[i][0],y:spots[i][1],taken:false,bob:Math.random()*6.28});
   const routes=[
     [{x:640,y:110},{x:880,y:110},{x:880,y:380},{x:640,y:380}],
-    [{x:480,y:90},{x:480,y:560},{x:300,y:560},{x:300,y:90}],
-    [{x:880,y:520},{x:560,y:520},{x:560,y:440},{x:880,y:440}],
+    [{x:395,y:90},{x:395,y:525},{x:305,y:525},{x:305,y:90}],
+    [{x:880,y:520},{x:590,y:520},{x:590,y:405},{x:880,y:405}],
     [{x:760,y:250},{x:760,y:90},{x:900,y:250},{x:760,y:410}],
   ];
   S.guards=[];
@@ -314,32 +355,36 @@ function setupHeist(target){
     S.guards.push({x:r[0].x,y:r[0].y,route:r,wp:1,angle:0,speed:78+target.heat*9,state:'patrol',slip:0,alert:0,stunT:0});
   }
   banner('🔭 SCOUT — '+target.name.toUpperCase());
-  objective('Stand on a <b>🔭 lookout ring</b> to reveal loot values, then slip in. Guards can\'t see through walls of gold… yet.');
+  objective('🔭 North ring reveals prices • South ring grants a free dash reset when the alarm starts.');
   syncHUD();
 }
 function startEscape(reason){
-  if(S.phase!=='grab')return;
-  S.phase='escape'; S.alarm=true; S.escapeT=35; S.spottedInEscape=S.detection>=1;
+  if(S.phase!=='grab'||!S.pickups)return;
+  if(S.route==='dash')S.player.dashCd=0;
+  S.phase='escape'; S.alarm=true; S.escapeT=12; S.spottedInEscape=S.detection>=1;
   sfx.alarm(); banner('🚨 ESCAPE! GET TO THE VAN 🚐');
-  objective(reason+' Reach the <b>getaway van</b> before the timer ends. Dash (<b>Shift</b>) through gaps!');
+  if(S.run===3&&!S.hasPig)objective('Alarm! Collect the 🐷 before returning to the van.');else objective(reason+' Reach the <b>getaway van</b> before the timer ends. Dash (<b>Shift</b>) through gaps!');
   for(const g of S.guards)g.state='chase';
   syncHUD();
 }
 function finishEscape(consolation){
-  const timeRatio=clamp(S.escapeT/35,0,1);
-  const clean=!S.spottedInEscape;
+  const timeRatio=clamp(S.escapeT/12,0,1);
+  const clean=!consolation&&!S.spottedInEscape&&!S.tagged;
+  S.delivered=!!S.tow&&!consolation;
+  const earned=S.run<3 ? 350+(consolation ? 0 : Math.min(250,Math.floor(S.bag/5))) : 0;
+  S.credits+=earned;
   if(clean&&S.bag>0)S.clean++;
   S.lastBank=consolation?L.consolationValue(S.bag):L.bankValue(S.bag,{cleanGetaway:clean,goldenPig:S.hasPig,timeLeftRatio:timeRatio});
   S.banked+=S.lastBank; S.phase='bank'; S.mode='bank';
   sfx.bank(); burst(VAN.x+40,VAN.y,'#ffc93c',42);
   $('bankCount').textContent=money(0);
-  const notes=[];
+  const notes=earned?['+'+earned+' gear credits']:[S.delivered?'🏦 Bank delivered':'Bank left behind'];
   if(clean&&S.bag>0)notes.push('✨ Clean getaway +25%');
-  if(S.hasPig)notes.push('🐷 Golden pig bonus +15%');
+  if(!consolation&&S.hasPig)notes.push('🐷 Golden pig bonus +15%');
   if(timeRatio>=.5&&S.bag>0)notes.push('⏱️ Fast escape +10%');
   $('bankNote').innerHTML=(consolation&&S.bag>0?('⏰ Caught by the clock — consolation: 20% of '+money(S.bag)+' → banked <b style="color:var(--gold)">'+money(S.lastBank)+'</b>. A failed heist still pays. '):S.bag>0?('Bag '+money(S.bag)+' → banked <b style="color:var(--gold)">'+money(S.lastBank)+'</b>. '):'Empty bag. The guards send their regards. ')
     +notes.join(' · ')+'<br>Total banked: <b style="color:var(--text)">'+money(S.banked)+' / '+money(GOAL)+'</b>';
-  $('bankBtn').textContent = S.run>=3 ? 'See final verdict →' : 'Spend it on upgrades →';
+  $('bankBtn').textContent = S.run>=3 ? 'See final verdict →' : 'Choose gear →';
   showOverlay('bankOverlay');
   let shown=0; const step=Math.max(1,S.lastBank/42);
   const iv=setInterval(()=>{shown+=step;if(shown>=S.lastBank){shown=S.lastBank;clearInterval(iv)}
@@ -349,14 +394,15 @@ function finishEscape(consolation){
 function caught(g){
   if(S.stats.grease&&g.slip<=0){ g.slip=2.5; sfx.slip(); floater(g.x,g.y-34,'🍌 SLIPPED!','#ffc93c');
     burst(g.x,g.y,'#ffe066',16); return; }
-  sfx.caught(); S.shake=14;
-  const before=S.bag; S.bag=L.caughtPenalty(S.bag,S.phase);
+  S.tagged=true; sfx.caught(); S.shake=14;
+  const before=S.bag, secured=S.tow ? Math.min(2000,before) : 0;
+  S.bag=secured+L.caughtPenalty(before-secured,S.phase);
   S.weight=Math.round(S.weight*(S.bag/Math.max(1,before))*10)/10;
   if(S.bag<before)floater(S.player.x,S.player.y-40,'💸 Dropped '+money(before-S.bag),'#ff4d6d');
   S.player.stun=.7; S.player.iframe=L.IFRAME_SECONDS; S.detection=0;
   const ka=Math.atan2(g.y-S.player.y,g.x-S.player.x);
   g.x+=Math.cos(ka)*130; g.y+=Math.sin(ka)*130; collide(g,16); g.stunT=1.2;
-  if(S.phase==='escape'){ S.player.x=VAN.x+190; S.player.y=VAN.y; banner('😵 CAUGHT! HALF THE BAG GONE'); }
+  if(S.phase==='escape'){ banner('😵 CAUGHT! HALF OF LOOSE CASH LOST'); }
   else banner('😵 CAUGHT! DROPPED 30%');
   g.state='patrol'; g.alert=0;
   syncHUD();
@@ -374,7 +420,7 @@ function burst(x,y,color,n){ for(let i=0;i<n;i++){const a=Math.random()*6.28,v=4
   S.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:.5+Math.random()*.6,color,r:2+Math.random()*3});} }
 
 const PHASE_META=[['scout','🔭','Scout','pick + peek'],['grab','🎒','Grab','greed vs speed'],
-  ['escape','🚨','Escape','35s to van'],['bank','🏦','Bank','bonuses'],['upgrade','⬆️','Upgrade','spend haul']];
+  ['escape','🚨','Escape','12s to van'],['bank','🏦','Bank','bonuses'],['upgrade','⬆️','Upgrade','gear credits']];
 function syncHUD(){
   const idx=L.PHASES.indexOf(S.phase);
   $('phases').innerHTML=PHASE_META.map(([id,e,name,small],i)=>
@@ -387,14 +433,14 @@ function syncHUD(){
   $('bagValue').textContent=money(S.bag);
   $('bagFill').style.width=clamp(S.weight/S.stats.maxWeight*100,0,100)+'%';
   $('bagWeight').textContent=(Math.round(S.weight*10)/10)+' / '+S.stats.maxWeight;
-  const sp=L.speedForWeight(S.stats.speed,S.weight,S.stats.maxWeight);
+  const sp=L.speedForWeight(S.stats.speed,S.weight,S.stats.maxWeight)*(S.tow ? .85 : 1);
   $('speedLabel').textContent=Math.round(sp/S.stats.speed*100)+'%';
   $('bagSub').textContent=S.weight>=S.stats.maxWeight?'FULL! Any heavier and you are furniture. RUN (E)!':
     S.bag>0?'Heavier bag = slower thief. One more gem…?':'Empty. Greed is heavy — a full bag slows you down.';
   const heat=S.phase==='escape'?100:Math.round(S.detection*100);
   $('heatFill').style.width=heat+'%';
   $('heatSub').textContent=S.phase==='escape'?'🚨 ALARM! Every guard is coming.':
-    S.phase==='grab'&&S.pickups>=4?'🔥 Heat ×'+L.heatMultiplier(S.pickups).toFixed(2)+' — every grab makes guards sharper.':
+    S.phase==='grab'&&S.pickups>=1?'🔥 Heat ×'+L.heatMultiplier(S.pickups).toFixed(2)+' — every grab makes guards sharper.':
     heat>65?'⚠️ A guard is staring at you. Break line of sight!':
     heat>25?'👀 Suspicious… freeze or sneak (C).':'Guards are sleepy.';
   $('upgradeChips').innerHTML=S.owned.length?S.owned.map(id=>{
@@ -403,7 +449,7 @@ function syncHUD(){
   const t=$('timer');
   if(S.phase==='escape'&&S.mode==='play'){t.style.display='block';
     t.textContent='0:'+String(Math.ceil(S.escapeT)).padStart(2,'0');
-    t.className=S.escapeT<10?'hot':'';t.id='timer';}
+    t.className=S.escapeT<4?'hot':'';t.id='timer';}
   else t.style.display='none';
 }
 
@@ -412,14 +458,14 @@ function pickTarget(){
   S.mode='pick'; S.phase='scout';
   $('pickEyebrow').textContent='🔭 Scout · Heist '+S.run+' of 3';
   $('pickTitle').textContent='Choose your target';
-  $('pickLede').textContent='Bigger target, richer loot, more guards. Heist 3 is where legends steal the building.';
+  $('pickLede').textContent='Piggy Corner leaves the road open. Gem Vault blocks the lower lane. Job 3 requires the bank and $6,000 total.';
   const emo={piggy:'🐷',gem:'💎',bank:'🏦'};
   $('pickCards').innerHTML=L.TARGETS.map(t=>{
-    const locked=t.id==='bank'&&S.run<3;
+    const locked=S.run===3?t.id!=='bank':t.id==='bank';
     const table=L.lootTable(t.id,S.run);
     const total=table.reduce((a,r)=>a+r.value*r.count,0);
     return `<button class="pick" data-target="${t.id}" ${locked?'disabled':''}>
-      <span class="tag">${locked?'🔒 Heist 3':t.tag}</span><div class="emo">${emo[t.id]}</div>
+      <span class="tag">${locked?(S.run===3?'Closed':'🔒 Job 3'):t.tag}</span><div class="emo">${emo[t.id]}</div>
       <h3>${t.name}</h3><p>${t.desc}</p>
       <div class="meta">👮 ${t.guards} guards · loot pool ≈ ${money(total)}</div></button>`}).join('');
   showOverlay('pickOverlay'); syncHUD();
@@ -429,32 +475,33 @@ function pickTarget(){
 }
 function pickUpgrade(){
   S.mode='pick'; S.phase='upgrade';
-  $('pickEyebrow').textContent='⬆️ Upgrade · Banked '+money(S.banked);
-  $('pickTitle').textContent='Spend the haul';
-  $('pickLede').textContent='Upgrades are paid from your banked total — every dollar spent is a dollar away from the $6,000 goal. Choose like a thief.';
+  $('pickEyebrow').textContent='⬆️ Upgrade · '+S.credits+' credits';
+  $('pickTitle').textContent='Pick one upgrade';
+  $('pickLede').textContent='Gear credits carry over. Your score stays banked.';
   const pool=L.UPGRADES.filter(u=>!S.owned.includes(u.id)).sort(()=>Math.random()-.5).slice(0,3);
-  $('pickCards').innerHTML=pool.map(u=>`<button class="pick" data-up="${u.id}" ${S.banked<u.cost?'disabled':''}>
-    <span class="tag">${S.banked<u.cost?'Too pricey':'Upgrade'}</span><div class="emo">${u.icon}</div>
-    <h3>${u.name}</h3><p>${u.desc}</p><div class="cost">${money(u.cost)}</div></button>`).join('')
-    +`<button class="pick" data-up="skip"><span class="tag">Keep cash</span><div class="emo">💰</div>
-      <h3>Skip — hoard it</h3><p>Keep every dollar toward the goal. Brave. Or cheap.</p><div class="cost">$0</div></button>`;
+  $('pickCards').innerHTML=pool.map(u=>`<button class="pick" data-up="${u.id}" ${S.credits<u.cost?'disabled':''}>
+    <span class="tag">${S.credits<u.cost?'Too pricey':'Upgrade'}</span><div class="emo">${u.icon}</div>
+    <h3>${u.name}</h3><p>${u.desc}</p><div class="cost">${u.cost+" cr"}</div></button>`).join('')
+    +`<button class="pick" data-up="skip"><span class="tag">Save credits</span><div class="emo">💰</div>
+      <h3>Skip — hoard it</h3><p>Carry credits into the next job.</p><div class="cost">$0</div></button>`;
   showOverlay('pickOverlay'); syncHUD();
   for(const b of document.querySelectorAll('[data-up]'))b.onclick=()=>{
     const id=b.dataset.up; sfx.click();
     if(id!=='skip'){ const u=L.UPGRADES.find(x=>x.id===id);
-      S.banked-=u.cost; S.stats=L.applyUpgrade(S.stats,id); S.owned.push(id);
+      S.credits-=u.cost; S.stats=L.applyUpgrade(S.stats,id); S.owned.push(id);
       banner(u.icon+' '+u.name.toUpperCase()+' INSTALLED'); }
     hideOverlays(); S.run++; pickTarget(); };
 }
 function endGame(){
-  S.mode='end'; const g=L.grade(S.banked,GOAL);
+  S.mode='end'; const won=S.delivered&&S.banked>=GOAL;
+  const g=won?L.grade(S.banked,GOAL):{rank:S.banked>=GOAL?'B':L.grade(S.banked,GOAL).rank,title:S.delivered?'Bank delivered • short on cash':'The bank stayed put'};
   $('rankLetter').textContent=g.rank;
   $('rankTitle').textContent=g.title;
   $('rankNote').innerHTML='Banked <b style="color:var(--gold)">'+money(S.banked)+'</b> of '+money(GOAL)
     +' · '+S.clean+' clean getaway'+(S.clean===1?'':'s')
     +' · '+(S.owned.length?S.owned.length+' upgrade'+(S.owned.length===1?'':'s'):'no upgrades')
-    +'<br>'+(S.banked>=GOAL?'The bank is yours. The building, the vault, the little flag on top. 🏦'
-      :'So close. One greedier grab, one cleaner escape — run it back.');
+    +'<br>'+(won?'The bank is yours. The building, the vault, the little flag on top. 🏦'
+      :'Grab the pig on job 3 and bring the bank home with $6,000 total.');
   showOverlay('endOverlay'); syncHUD();
 }
 function newGame(){ S=freshState(); S.run=1; hideOverlays(); pickTarget(); }
@@ -507,6 +554,7 @@ function update(dt){
   if(p.stun<=0&&(mx||my)){
     const m=Math.hypot(mx,my); mx/=m; my/=m; p.angle=Math.atan2(my,mx);
     let sp=L.speedForWeight(S.stats.speed,S.weight,S.stats.maxWeight);
+    if(S.tow)sp*=.85;
     if(sneaking)sp*=.55;
     if(p.dashT>0)sp*=2.15;
     p.x+=mx*sp*dt; p.y+=my*sp*dt; collide(p,17);
@@ -516,28 +564,39 @@ function update(dt){
   /* scout → grab */
   if(S.phase==='scout'){
     for(const lo of LOOKOUTS)if(Math.hypot(p.x-lo.x,p.y-lo.y)<42&&!S.scouted){
+      S.route=lo.y<300?'intel':'dash';
       S.scouted=true; S.phase='grab'; sfx.gem(); burst(p.x,p.y,'#4cc9f0',22);
       banner('🎒 GRAB! FILL THE BAG');
-      objective('Grab loot — <b>heavier = slower</b>. The 🐷 golden pig sets off the alarm. Press <b>E</b> to run when greedy enough.');
+      if(S.run===3)objective('Get the 🐷 inside the bank, then tow it home. Six weight reserved. Crossing the exit line triggers pursuit.');else objective('Grab loot — <b>heavier = slower</b>. 🐷 or crossing left with loot starts pursuit. E starts it early.');
       syncHUD();
     }
   }
   /* loot pickup (+ magnet) */
   if(S.phase==='grab'||S.phase==='escape'){
+    if(S.phase==='grab'&&S.pickups>0&&p.x<510)startEscape('Exit alarm!');
+
     for(const it of S.loot){ if(it.taken)continue;
       const d=dist(p,it);
-      if(S.stats.magnet&&d<S.stats.magnet&&d>30&&L.canCarry(S.weight,it.weight,S.stats.maxWeight)){
+      const capacity=S.stats.maxWeight-(S.run===3&&!S.hasPig&&it.kind!=='pig'?6:0);
+      if(S.stats.magnet&&d<S.stats.magnet&&d>30&&L.canCarry(S.weight,it.weight,capacity)){
         it.x+=(p.x-it.x)*dt*5; it.y+=(p.y-it.y)*dt*5; }
       if(d<30){
-        if(!L.canCarry(S.weight,it.weight,S.stats.maxWeight)){
-          if(S.time-(it.warnT||0)>1.2){it.warnT=S.time;floater(it.x,it.y-26,'🎒 BAG FULL — RUN (E)!','#ff4d6d');}
+        if(!L.canCarry(S.weight,it.weight,capacity)){
+          if(S.time-(it.warnT||0)>1.2){it.warnT=S.time;floater(it.x,it.y-26,'🎒 NO SPACE','#ff4d6d');}
           continue;
         }
         it.taken=true; S.bag+=it.value; S.weight+=it.weight; S.pickups++;
         if(S.phase==='grab')S.detection=clamp(S.detection+.04,0,1);
         floater(it.x,it.y-24,'+'+money(it.value),LOOT_STYLE[it.kind].c);
         burst(it.x,it.y,LOOT_STYLE[it.kind].c,10);
-        if(it.kind==='pig'){S.hasPig=true;sfx.pig();startEscape('🐷 You grabbed the golden pig!');}
+        if(it.kind==='pig'){S.hasPig=true;sfx.pig();
+          if(S.run===3){
+            S.tow={x:750,y:235};
+            startEscape('Bank on wheels!');
+            banner('🏦 BANK ON WHEELS!');
+            objective('Tow to the green van. The vault protects $2,000 from guards.');
+            burst(750,235,'#ffc93c',55);
+          }else startEscape('🐷 You grabbed the golden pig!');}
         else if(it.kind==='gem'||it.kind==='crown')sfx.gem(); else sfx.coin();
         syncHUD();
       }
@@ -553,17 +612,18 @@ function update(dt){
     if(S.phase==='escape'||g.state==='chase'){tx=target.x;ty=target.y;sp=g.speed*1.55;}
     else{const wp=g.route[g.wp];tx=wp.x;ty=wp.y;
       if(Math.hypot(g.x-tx,g.y-ty)<16)g.wp=(g.wp+1)%g.route.length;}
+    const waypoint=steer(g,{x:tx,y:ty}); tx=waypoint.x;ty=waypoint.y;
     const dx=tx-g.x,dy=ty-g.y,d=Math.hypot(dx,dy);
-    if(d>4){g.angle=Math.atan2(dy,dx);g.x+=dx/d*sp*dt;g.y+=dy/d*sp*dt;collide(g,16);}
+    if(d>1){g.angle=Math.atan2(dy,dx);const step=Math.min(d,sp*dt);g.x+=dx/d*step;g.y+=dy/d*step;collide(g,16);}
     const vd=Math.hypot(g.x-(VAN.x+40),g.y-VAN.y);
     if(vd<L.VAN_SAFE_RADIUS&&vd>0){g.x=VAN.x+40+(g.x-(VAN.x+40))/vd*L.VAN_SAFE_RADIUS;
       g.y=VAN.y+(g.y-VAN.y)/vd*L.VAN_SAFE_RADIUS;}
     if(S.phase==='grab'||S.phase==='scout'){
       const v=L.inVisionCone(g,p,175,.62);
-      if(v.seen)seenRate=Math.max(seenRate,L.detectionRate(v.distance,175,sneaking)*S.stats.stealth*L.heatMultiplier(S.pickups));
+      if(v.seen&&clearLine(g,p))seenRate=Math.max(seenRate,L.detectionRate(v.distance,175,sneaking)*S.stats.stealth*L.heatMultiplier(S.pickups));
     }
-    if(S.phase==='escape'&&L.inVisionCone(g,p,200,.8).seen)S.spottedInEscape=true;
-    if(!S.demo&&dist(g,p)<32&&p.stun<=0&&p.iframe<=0&&(S.phase==='grab'||S.phase==='escape')&&!S.decoy)caught(g);
+    if(S.phase==='escape'&&clearLine(g,p)&&L.inVisionCone(g,p,200,.8).seen)S.spottedInEscape=true;
+    if(!S.demo&&dist(g,p)<32&&clearLine(g,p)&&p.stun<=0&&p.iframe<=0&&(S.phase==='grab'||S.phase==='escape')&&!S.decoy)caught(g);
   }
   if(S.phase==='grab'&&!S.demo){
     if(seenRate>0){S.detection=clamp(S.detection+seenRate*dt,0,1);
@@ -574,8 +634,12 @@ function update(dt){
   /* escape timer + van */
   if(S.phase==='escape'){
     S.escapeT-=dt;
+    if(S.tow){
+      const t=S.tow,d=dist(t,p),step=Math.min(Math.max(0,d-57),dt*385);
+      if(d>0){t.x+=(p.x-t.x)*step/d;t.y+=(p.y-t.y)*step/d;}
+    }
     if(Math.round(S.escapeT*4)!==Math.round((S.escapeT+dt)*4))syncHUD();
-    if(Math.hypot(p.x-(VAN.x+40),p.y-VAN.y)<58){finishEscape();return;}
+    if((S.run!==3||S.tow)&&Math.hypot(p.x-(VAN.x+40),p.y-VAN.y)<58&&(!S.tow||dist(S.tow,{x:VAN.x+40,y:VAN.y})<116)){finishEscape();return;}
     if(S.escapeT<=0){banner('⏰ TIME UP — 20% CONSOLATION BANKED');finishEscape(true);return;}
   }
 }
@@ -598,6 +662,10 @@ function draw(){
   ctx.beginPath();ctx.moveTo(0,524);ctx.lineTo(W,524);ctx.stroke();ctx.setLineDash([]);
   /* bank building */
   const bz=BANK_ZONE;
+  if(S.tow){
+    ctx.strokeStyle='#8794bf';ctx.setLineDash([10,9]);ctx.strokeRect(bz.x,bz.y,bz.w,bz.h);ctx.setLineDash([]);
+    ctx.fillStyle='#a9bae8';ctx.font='900 22px sans-serif';ctx.textAlign='center';ctx.fillText('LOT FOR RENT',750,218);
+  }else{
   ctx.fillStyle='rgba(0,0,0,.35)';rr(bz.x+10,bz.y+14,bz.w,bz.h,18);ctx.fill();
   const bg=ctx.createLinearGradient(bz.x,bz.y,bz.x,bz.y+bz.h);
   bg.addColorStop(0,'#2b3a7d');bg.addColorStop(1,'#1d2960');
@@ -610,6 +678,7 @@ function draw(){
   ctx.fillText(S.alarm?'🚨 ALARM 🚨':'est. tonight · vault open · guards sleepy',bz.x+bz.w/2,bz.y+58);
   for(let i=0;i<5;i++){ctx.fillStyle='rgba(238,241,255,.16)';
     rr(bz.x+26+i*56,bz.y+72,20,bz.h-96,8);ctx.fill();}
+  }
   /* plaza decor: houses, trees, lamps, fountain */
   const houses=[[70,80,'🏠'],[185,70,'🏡'],[70,215,'🏠'],[180,350,'🏡'],[60,370,'🏠'],[470,330,'⛲']];
   for(const [hx,hy,he] of houses){ctx.fillStyle='rgba(0,0,0,.28)';rr(hx-34,hy-24,76,62,12);ctx.fill();
@@ -642,7 +711,7 @@ function draw(){
     ctx.setLineDash([8,7]);ctx.lineDashOffset=-S.time*26;ctx.stroke();ctx.setLineDash([]);
     ctx.beginPath();ctx.arc(lo.x,lo.y,19,0,6.29);ctx.fillStyle='rgba(76,201,240,.22)';ctx.fill();ctx.font='23px sans-serif';ctx.textAlign='center';ctx.fillText('🔭',lo.x,lo.y+8);
     if(active){ctx.fillStyle='#4cc9f0';ctx.font='800 11px "Segoe UI",sans-serif';
-      ctx.fillText('SCOUT HERE',lo.x,lo.y+62);}
+      ctx.fillText(lo.y<300?'ALL PRICES':'DASH RESET',lo.x,lo.y+62);}
   }
   /* van */
   ctx.fillStyle='rgba(0,0,0,.4)';rr(VAN.x-46,VAN.y-20,VAN.w,VAN.h,14);ctx.fill();
@@ -655,6 +724,10 @@ function draw(){
   ctx.fillText('GETAWAY',VAN.x,VAN.y+46);
   if(S.phase==='escape'){ctx.beginPath();ctx.arc(VAN.x+40,VAN.y,58+Math.sin(S.time*7)*6,0,6.29);
     ctx.strokeStyle='#3ddc97';ctx.lineWidth=3;ctx.stroke();}
+  if(S.phase==='grab'){
+    ctx.strokeStyle='#ff9171';ctx.setLineDash([7,8]);ctx.beginPath();ctx.moveTo(510,30);ctx.lineTo(510,610);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#ffb698';ctx.font='bold 13px sans-serif';ctx.fillText('← EXIT ALARM',510,52);
+  }
   /* loot */
   for(const it of S.loot){if(it.taken)continue;
     const bobY=Math.sin(S.time*3+it.bob)*4, st=LOOT_STYLE[it.kind];
@@ -665,7 +738,7 @@ function draw(){
     ctx.font=(it.kind==='pig'?'27px':'21px')+' sans-serif';ctx.textAlign='center';
     ctx.fillText(st.e,it.x,it.y+bobY+8);
     ctx.font='800 11.5px "Segoe UI",sans-serif';
-    const revealed=L.lootRevealed(S.player,it,S.scouted)||S.phase==='escape';
+    const revealed=S.route==='intel'||L.lootRevealed(S.player,it,S.scouted)||S.phase==='escape';
     ctx.fillStyle=revealed?st.c:'#9aa7d4';
     ctx.fillText(revealed?money(it.value):'???',it.x,it.y+bobY+36);
   }
@@ -680,14 +753,27 @@ function draw(){
     ctx.fillStyle='#ff8fab';ctx.font='800 11px "Segoe UI",sans-serif';
     ctx.fillText('DECOY!',S.decoy.x,S.decoy.y+30);}
   /* guard vision cones */
-  for(const g of S.guards){if(g.slip>0)continue;
+  for(const g of S.guards){if(g.slip>0||g.stunT>0)continue;
     const range=S.phase==='escape'?200:175,half=S.phase==='escape'?.8:.62;
     const cg=ctx.createRadialGradient(g.x,g.y,10,g.x,g.y,range);
     const danger=S.phase==='escape'||S.detection>.55;
     cg.addColorStop(0,danger?'rgba(255,77,109,.34)':'rgba(255,201,60,.30)');
     cg.addColorStop(1,'rgba(255,201,60,0)');
     ctx.beginPath();ctx.moveTo(g.x,g.y);
-    ctx.arc(g.x,g.y,range,g.angle-half,g.angle+half);ctx.closePath();
+    for(let i=0;i<=36;i++){
+      const angle=g.angle-half+2*half*i/36,dx=Math.cos(angle),dy=Math.sin(angle);
+      let r=range;
+      if(!clearLine(g,{x:g.x+dx*r,y:g.y+dy*r})){
+        let lo=0,hi=r;
+        for(let k=0;k<7;k++){
+          const m=(lo+hi)/2;
+          if(clearLine(g,{x:g.x+dx*m,y:g.y+dy*m}))lo=m;else hi=m;
+        }
+        r=lo;
+      }
+      ctx.lineTo(g.x+dx*r,g.y+dy*r);
+    }
+    ctx.closePath();
     ctx.fillStyle=cg;ctx.fill();
   }
   /* guards */
@@ -709,6 +795,17 @@ function draw(){
   }
   /* player */
   const p=S.player, bagScale=1+S.weight/S.stats.maxWeight*.9;
+  if(S.tow){
+    const t=S.tow;
+    ctx.save();ctx.translate(t.x,t.y);
+    ctx.strokeStyle='#ffc93c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(p.x-t.x,p.y-t.y);ctx.stroke();
+    ctx.rotate(.08*Math.sin(S.time*12));ctx.fillStyle='#152456';rr(-37,-32,74,61,9);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ffe394';ctx.beginPath();ctx.moveTo(-34,-14);ctx.lineTo(0,-39);ctx.lineTo(34,-14);ctx.fill();
+    for(let x=-24;x<=24;x+=16)ctx.fillRect(x-4,-10,8,24);
+    ctx.fillRect(-31,17,62,5);
+    for(const x of [-23,23]){ctx.beginPath();ctx.arc(x,32,9,0,Math.PI*2);ctx.fillStyle='#0b1026';ctx.fill();ctx.stroke();}
+    ctx.restore();
+  }
   ctx.beginPath();ctx.ellipse(p.x,p.y+19,18,6,0,0,6.29);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fill();
   if(p.iframe>0&&Math.sin(S.time*18)>0){ctx.beginPath();ctx.arc(p.x,p.y,30,0,6.29);
     ctx.strokeStyle='#4cc9f0';ctx.lineWidth=3;ctx.stroke();
@@ -756,9 +853,10 @@ $('bankBtn').onclick=()=>{sfx.click();hideOverlays();
   if(S.run>=3)endGame();else pickUpgrade();};
 $('soundBtn').onclick=()=>{audioOn=!audioOn;$('soundBtn').textContent=audioOn?'🔊 Sound':'🔇 Muted';};
 let helpReturn=null;
-$('helpBtn').onclick=()=>{sfx.click();helpReturn=S.mode;S.pausedMode=S.mode;S.mode='help';showOverlay('helpOverlay');};
+$('helpBtn').onclick=()=>{if(S.mode==='help')return;sfx.click();helpReturn=S.mode;S.pausedMode=S.mode;S.mode='help';showOverlay('helpOverlay');};
 $('helpClose').onclick=()=>{sfx.click();S.mode=helpReturn||'menu';
-  if(S.mode==='menu')showOverlay('menuOverlay');else hideOverlays();syncHUD();};
+  const overlay={menu:'menuOverlay',pick:'pickOverlay',bank:'bankOverlay',end:'endOverlay'}[S.mode];
+  if(overlay)showOverlay(overlay);else hideOverlays();syncHUD();};
 syncHUD();
 
 /* demo state for screenshot / quick taste: ?demo=1 */
@@ -770,7 +868,7 @@ if(new URLSearchParams(location.search).has('demo')){
   S.scouted=true;S.phase='grab';S.detection=.42;
   S.player.x=700;S.player.y=300;S.bag=1240;S.weight=8;
   S.loot[0].taken=true;S.loot[1].taken=true;S.loot[2].taken=true;
-  objective('Grab loot — <b>heavier = slower</b>. The 🐷 golden pig sets off the alarm. Press <b>E</b> to run when greedy enough.');
+  if(S.run===3)objective('Get the 🐷 inside the bank, then tow it home. Six weight reserved. Crossing the exit line triggers pursuit.');else objective('Grab loot — <b>heavier = slower</b>. 🐷 or crossing left with loot starts pursuit. E starts it early.');
   banner('🎒 GRAB! FILL THE BAG');syncHUD();
 }
 let last=performance.now();
@@ -779,3 +877,4 @@ requestAnimationFrame(frame);
 </script>
 </body>
 </html>
+

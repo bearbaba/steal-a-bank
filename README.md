@@ -1,38 +1,25 @@
-# 🏦 STEAL A BANK
+# STEAL A BANK
 
-**Don't rob the bank. Steal the whole bank.**
+Two raids pay for gear. On job three, take the golden pig and tow the bank back to the green van. Deliver the building AND bank $6,000 across all three jobs to win.
 
-A 3-minute steal-and-escape game: **Scout → Grab → Escape → Bank → Upgrade**, across 3 heists.
-Greed is heavy — every dollar in your bag slows you down. Bank **$6,000** before the guards bank you.
+Open index.html locally. No build or dependencies. This is the web prototype, pending a separate build and publication in The Sandbox Studio. Earlier design notes and screenshots describe the original prototype.
 
-![Gameplay](assets/screenshot-gameplay.png)
+## How to play
 
-## Play
+- WASD or arrows to move, Shift or Space to dash, C to sneak, Q to use an equipped decoy.
+- Pick Piggy Corner for the open road or Gem Vault for better loot and a roadblock.
+- North lookout reveals all prices. South lookout refreshes dash on alarm.
+- Collect by touching loot. Weight reduces speed. Job three reserves six units for the pig.
+- After picking up loot, cross the orange line toward the van or press E to start pursuit. The pig starts it immediately. Being spotted while carrying loot also triggers pursuit.
+- Escape in 12 seconds. You can keep collecting on the way. A catch costs half the exposed cash during pursuit. The rolling vault protects $2,000 from guards. Timeout pays 20% and never delivers the building.
+- Gear uses separate credits after jobs one and two. Skip to save credits. Job three always targets the bank.
 
-Open `index.html` in any browser (or the GitHub Pages link). No build step, no dependencies.
+## Verification
 
-- **WASD / arrows** move · **Shift/Space** dash · **C** sneak · **E** run (start escape) · **Q** decoy pig
-- Touch: drag to move, tap DASH
-- Stand on a 🔭 lookout to reveal loot values. The 🐷 golden pig triggers the alarm.
-- Bonuses: clean getaway +25% · golden pig +15% · fast escape +10%
-- `?demo=1` loads a mid-heist demo state (used for screenshots)
+Run `node --test tests/*.test.mjs`. The game tests execute the inline game script with a simulated DOM and drawing surface. They do not check browser rendering, sound or human difficulty.
 
-## Why this exists
+## Studio build priorities
 
-Playable web prototype proving the loop for **The Sandbox "Steal a…" Game Jam**
-(10,000 USD cash, 15 prizes, jury-scored gameplay, deadline 04/01/2027).
-The final entry is built and published in The Sandbox Studio — see [GDD.md](GDD.md)
-for design + rubric scoring and [PORT-PLAN.md](PORT-PLAN.md) for the port schedule and kill criteria.
-
-## Structure
-
-| File | What |
-|---|---|
-| `index.html` | The game (canvas + HUD, sidebar loop tracker) |
-| `logic.js` | Pure game logic: phases, weight/speed, detection, banking, upgrades, loot, rubric |
-| `tests/logic.test.mjs` | 12 unit tests — `node --test tests/logic.test.mjs` |
-| `GDD.md` | Game design document, tuning, rubric self-score 55/60 (prototype) |
-| `PORT-PLAN.md` | Studio port schedule, kill criteria before 18/12, submission checklist |
-| `assets/` | Screenshots (real gameplay, headless Chrome) |
-
-Original IP. Solo. No likes were farmed in the making of this game.
+1. Build the final job first. Prove pickup, building movement, a visible empty lot, one patrol, pursuit, van delivery and failure restart in the editor.
+2. Add the two approach choices and a gear reward. Keep the finale playable on its own if earlier raids have to be cut.
+3. Test in the published Studio client with new players. Record time to understand the objective, timeouts, catches, delivery rate, score and voluntary replays. Rebalance the timer for Studio distances.
